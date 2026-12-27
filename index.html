@@ -3,486 +3,365 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Kotha — Real-Time Conversations</title>
-    <meta name="description" content="A responsive, real-time conversational web app built with HTML, CSS, JavaScript, and Firebase featuring friend requests, direct and group chats, emoji reactions, custom profiles, nicknames, and user blocking." />
-    <meta property="og:title" content="Kotha — Real-Time Conversations" />
-    <meta property="og:description" content="Connect with friends through direct and group chat, custom profiles, nicknames, emoji reactions, and blocking." />
+    <title>Sharmin Akter — Personal Portfolio</title>
+    <meta name="description" content="Personal portfolio of Sharmin Akter — creative web designer and frontend developer showcasing selected works, skills, education, and contact details." />
+    <meta property="og:title" content="Sharmin Akter — Personal Portfolio" />
+    <meta property="og:description" content="Creative web designer and frontend developer crafting thoughtful digital experiences." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <!-- Boot / Auth Loading Screen -->
-    <div id="boot-screen" class="boot-screen" aria-live="polite">
-      <div class="boot-mark">
-        <svg viewBox="0 0 40 40" width="40" height="40" fill="none" aria-hidden="true">
-          <rect width="40" height="40" rx="12" fill="currentColor" fill-opacity="0.12" />
-          <path d="M11 15.5C11 13.0147 13.0147 11 15.5 11H24.5C26.9853 11 29 13.0147 29 15.5V22.5C29 24.9853 26.9853 27 24.5 27H17.6L12.5 30.8C11.9 31.25 11 30.82 11 30.07V15.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
-          <circle cx="16.5" cy="19" r="1.4" fill="currentColor" />
-          <circle cx="20" cy="19" r="1.4" fill="currentColor" />
-          <circle cx="23.5" cy="19" r="1.4" fill="currentColor" />
-        </svg>
-        <span>Loading Kotha…</span>
+    <!-- Top Navigation Bar (Strict 3-zone contract) -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a href="#home" class="brand-mark" id="nav-brand">Sharmin Akter</a>
+
+        <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+          <a href="#home">Home</a>
+          <a href="#about">About</a>
+          <a href="#work">Work</a>
+          <a href="#resume">Resume</a>
+          <a href="#contact">Contact</a>
+        </nav>
+
+        <div class="header-cta-wrap">
+          <button type="button" id="open-admin-header" class="btn btn-outline btn-sm">Admin</button>
+          <button type="button" id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
       </div>
-    </div>
 
-    <!-- Sign-In View -->
-    <main id="auth-screen" class="auth-screen hidden">
-      <section class="auth-editorial">
-        <div class="auth-brand">
-          <svg viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true">
-            <rect width="36" height="36" rx="10" fill="currentColor" />
-            <path d="M9.5 13.8C9.5 11.7 11.2 10 13.3 10H22.7C24.8 10 26.5 11.7 26.5 13.8V20.2C26.5 22.3 24.8 24 22.7 24H15.8L11.2 27.4C10.6 27.8 9.5 27.4 9.5 26.7V13.8Z" fill="var(--surface)" />
-          </svg>
-          <span>Kotha</span>
-        </div>
+      <!-- Mobile Navigation Sheet -->
+      <nav id="mobile-nav" class="mobile-nav hidden" aria-label="Mobile navigation">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#work">Work</a>
+        <a href="#skills">Skills</a>
+        <a href="#resume">Resume</a>
+        <a href="#contact">Contact</a>
+        <button type="button" id="open-admin-mobile" class="btn btn-primary btn-sm">Admin Studio</button>
+      </nav>
+    </header>
 
-        <div class="auth-copy">
-          <h1>Private conversations, built around your people.</h1>
-          <p>
-            Send friend requests, start direct or group chats, react with emoji, customize your profile, set personal nicknames, and block unwanted contacts in real time.
-          </p>
-        </div>
+    <main>
+      <!-- Hero Split Section -->
+      <section id="home" class="hero-section">
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="eyebrow" id="hero-tagline">Web Designer &amp; Frontend Developer · Dhaka</p>
+              <h1 id="hero-headline">Crafting thoughtful digital experiences with warmth and clarity.</h1>
+              <p class="hero-bio" id="hero-bio">
+                I am Sharmin Akter. I design and build responsive websites, clean interfaces, and expressive brand identities that help ideas feel effortless online.
+              </p>
+              <div class="hero-actions">
+                <a href="#work" class="btn btn-primary">View Selected Work</a>
+                <a href="#contact" class="btn btn-text">Get in touch →</a>
+              </div>
+            </div>
 
-        <div class="auth-preview-art" aria-hidden="true">
-          <div class="preview-bubble incoming">
-            <strong>Nadia</strong>
-            <span>Ready for tonight's study group?</span>
+            <div class="hero-media">
+              <div class="portrait-frame">
+                <img
+                  id="hero-image"
+                  src="./src/assets/images/hero_portrait_sharmin_1798364744781.jpg"
+                  alt="Portrait of Sharmin Akter"
+                  referrerpolicy="no-referrer"
+                />
+                <div class="img-fallback hidden" id="hero-img-fallback">SA</div>
+              </div>
+            </div>
           </div>
-          <div class="preview-bubble outgoing">
-            <span>On my way! Sharing the notes now.</span>
-          </div>
-          <div class="preview-bubble incoming subtle">
-            <strong>Rafiq</strong>
-            <span>I renamed the group to Late Night Tea.</span>
+
+          <!-- Full-width 3-column metrics strip below split -->
+          <div class="metrics-strip">
+            <div class="metric-item">
+              <span class="metric-value tabular-nums" id="stat-1-value">03+</span>
+              <span class="metric-label" id="stat-1-label">Years of creative practice</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value tabular-nums" id="stat-2-value">24+</span>
+              <span class="metric-label" id="stat-2-label">Web &amp; brand projects</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value tabular-nums" id="stat-3-value">100%</span>
+              <span class="metric-label" id="stat-3-label">Responsive &amp; user-focused</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="auth-panel">
-        <div class="auth-card">
-          <h2>Sign in to Kotha</h2>
-          <p class="auth-card-sub">
-            Use your Google account to sync your friends, nicknames, profile, and conversations across devices.
-          </p>
+      <!-- Editorial Marquee Divider -->
+      <div class="marquee-band" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Web Design</span><span class="sep">·</span>
+          <span>Frontend Development</span><span class="sep">·</span>
+          <span>Brand Identity</span><span class="sep">·</span>
+          <span>UI/UX Systems</span><span class="sep">·</span>
+          <span>Creative Direction</span><span class="sep">·</span>
+          <span>Web Design</span><span class="sep">·</span>
+          <span>Frontend Development</span><span class="sep">·</span>
+          <span>Brand Identity</span><span class="sep">·</span>
+          <span>UI/UX Systems</span><span class="sep">·</span>
+          <span>Creative Direction</span><span class="sep">·</span>
+        </div>
+      </div>
 
-          <button id="google-signin-btn" type="button" class="btn btn-primary btn-google">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path fill="#fff" d="M21.35 11.1H12v3.1h5.35c-.23 1.5-1.76 4.4-5.35 4.4-3.22 0-5.85-2.66-5.85-5.95S8.78 6.7 12 6.7c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.68 4.15 14.55 3.2 12 3.2 6.97 3.2 2.9 7.28 2.9 12.3s4.07 9.1 9.1 9.1c5.25 0 8.73-3.69 8.73-8.88 0-.6-.06-1.05-.14-1.42Z" />
-            </svg>
-            <span>Continue with Google</span>
-          </button>
+      <!-- About Section -->
+      <section id="about" class="section">
+        <div class="container">
+          <div class="two-col-editorial">
+            <div class="section-lead">
+              <p class="section-index">01. About</p>
+              <h2 id="about-heading">Designing calm, functional spaces on the web.</h2>
+              <p class="meta-line" id="about-meta">Dhaka, Bangladesh · Available for projects</p>
+            </div>
 
-          <p id="auth-error" class="inline-error hidden" role="alert"></p>
+            <div class="about-body">
+              <p id="about-bio" class="lead-prose">
+                I specialize in turning concepts into fast, expressive, and accessible websites. Combining clean typography with structured HTML, CSS, JavaScript, and modern cloud backends like Firebase, I focus on creating digital work that feels honest, intuitive, and easy to manage.
+              </p>
 
-          <div class="auth-theme-row">
-            <span>Appearance</span>
-            <button id="auth-theme-toggle" type="button" class="btn btn-ghost btn-sm">
-              Dark mode
-            </button>
+              <dl class="about-details">
+                <div>
+                  <dt>Email</dt>
+                  <dd><a id="about-email-link" href="mailto:Sharminakter320820@gmail.com">Sharminakter320820@gmail.com</a></dd>
+                </div>
+                <div>
+                  <dt>Location</dt>
+                  <dd id="about-location">Dhaka, Bangladesh</dd>
+                </div>
+                <div>
+                  <dt>Availability</dt>
+                  <dd id="about-availability">Open for freelance &amp; collaborations</dd>
+                </div>
+                <div>
+                  <dt>Resume</dt>
+                  <dd><a id="about-resume-link" href="#contact">Request CV</a></dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Selected Work Section -->
+      <section id="work" class="section section-alt">
+        <div class="container">
+          <div class="section-header-row">
+            <div>
+              <p class="section-index">02. Selected Work</p>
+              <h2>Featured projects &amp; case studies.</h2>
+            </div>
+            <div id="project-filters" class="filter-bar" role="tablist" aria-label="Filter projects"></div>
+          </div>
+
+          <div id="projects-grid" class="projects-grid"></div>
+        </div>
+      </section>
+
+      <!-- Skills Section -->
+      <section id="skills" class="section">
+        <div class="container">
+          <div class="section-header-row">
+            <div>
+              <p class="section-index">03. Capabilities</p>
+              <h2>Core skills &amp; tools.</h2>
+            </div>
+          </div>
+
+          <div id="skills-grid" class="skills-grid"></div>
+        </div>
+      </section>
+
+      <!-- Experience, Education & Certificates -->
+      <section id="resume" class="section section-alt">
+        <div class="container">
+          <div class="timeline-two-col">
+            <div>
+              <p class="section-index">04. Experience</p>
+              <h2>Work &amp; journey.</h2>
+              <div id="experience-list" class="timeline-list"></div>
+            </div>
+
+            <div>
+              <p class="section-index">05. Education</p>
+              <h2>Academic background.</h2>
+              <div id="education-list" class="timeline-list"></div>
+            </div>
+          </div>
+
+          <div class="certs-block">
+            <p class="section-index">06. Recognition</p>
+            <h3>Certificates &amp; achievements</h3>
+            <div id="certs-grid" class="certs-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact Section -->
+      <section id="contact" class="section">
+        <div class="container">
+          <div class="two-col-editorial contact-grid">
+            <div class="contact-info">
+              <p class="section-index">07. Contact</p>
+              <h2>Let’s create something meaningful together.</h2>
+              <p class="lead-prose">
+                Have a project in mind, a freelance opportunity, or just want to say hello? Send a message directly using the form and it will land straight in my inbox.
+              </p>
+
+              <div class="contact-direct">
+                <a id="contact-email" href="mailto:Sharminakter320820@gmail.com">Sharminakter320820@gmail.com</a>
+                <span id="contact-phone"></span>
+                <span id="contact-location">Dhaka, Bangladesh</span>
+              </div>
+
+              <div id="social-links" class="social-links"></div>
+            </div>
+
+            <form id="contact-form" class="contact-form">
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="c-name">Your name</label>
+                  <input id="c-name" type="text" maxlength="80" required placeholder="Full name" />
+                </div>
+                <div class="field-group">
+                  <label for="c-email">Email address</label>
+                  <input id="c-email" type="email" maxlength="160" required placeholder="you@example.com" />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="c-subject">Subject</label>
+                <input id="c-subject" type="text" maxlength="120" required placeholder="Project inquiry or collaboration" />
+              </div>
+
+              <div class="field-group">
+                <label for="c-message">Message</label>
+                <textarea id="c-message" rows="5" maxlength="2000" required placeholder="Tell me about your project or idea…"></textarea>
+              </div>
+
+              <p id="contact-status" class="form-status hidden" role="status"></p>
+
+              <button type="submit" id="contact-submit-btn" class="btn btn-primary">Send Message</button>
+            </form>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Main Chat Workspace -->
-    <div id="app-shell" class="app-shell hidden">
-      <!-- Left Sidebar -->
-      <aside id="sidebar" class="sidebar" aria-label="Conversations and contacts">
-        <header class="sidebar-header">
-          <div class="brand-lockup">
-            <svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true">
-              <rect width="32" height="32" rx="9" fill="var(--accent)" />
-              <path d="M8.5 12.4C8.5 10.5 10 9 11.9 9H20.1C22 9 23.5 10.5 23.5 12.4V17.9C23.5 19.8 22 21.3 20.1 21.3H14.2L10 24.4C9.4 24.8 8.5 24.4 8.5 23.7V12.4Z" fill="#ffffff" />
-            </svg>
-            <span class="brand-name">Kotha</span>
-          </div>
-
-          <div class="sidebar-actions">
-            <button id="new-group-btn" type="button" class="icon-btn" title="Create group" aria-label="Create group">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <line x1="19" y1="8" x2="19" y2="14" />
-                <line x1="22" y1="11" x2="16" y2="11" />
-              </svg>
-            </button>
-            <button id="theme-toggle-btn" type="button" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
-              <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
-              <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-              </svg>
-            </button>
-            <button id="open-profile-btn" type="button" class="avatar-btn" title="Edit profile" aria-label="Edit profile">
-              <span id="sidebar-my-avatar" class="avatar avatar-sm"></span>
-            </button>
-          </div>
-        </header>
-
-        <!-- Primary Navigation Tabs -->
-        <nav class="sidebar-tabs" aria-label="Sections">
-          <button type="button" class="tab-btn active" data-tab="chats">Chats</button>
-          <button type="button" class="tab-btn" data-tab="friends">Friends</button>
-          <button type="button" class="tab-btn" data-tab="requests">
-            Requests
-            <span id="requests-count" class="tab-count hidden tabular-nums">0</span>
-          </button>
-          <button type="button" class="tab-btn" data-tab="discover">Discover</button>
-        </nav>
-
-        <!-- Search Input -->
-        <div class="search-wrap">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <input id="sidebar-search" type="search" placeholder="Search conversations…" autocomplete="off" />
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p id="footer-copy">© 2026 Sharmin Akter. All rights reserved.</p>
+        <div class="footer-actions">
+          <button type="button" id="theme-toggle-btn" class="btn btn-text btn-sm">Dark mode</button>
+          <button type="button" id="open-admin-footer" class="btn btn-text btn-sm">Admin Studio</button>
         </div>
+      </div>
+    </footer>
 
-        <!-- Secondary filter for Friends tab (All / Blocked) -->
-        <div id="friends-subfilter" class="subfilter-bar hidden">
-          <button type="button" class="subfilter-btn active" data-subfilter="all">All friends</button>
-          <button type="button" class="subfilter-btn" data-subfilter="blocked">
-            Blocked
-            <span id="blocked-count" class="tabular-nums">0</span>
-          </button>
-        </div>
-
-        <!-- List Area -->
-        <div id="sidebar-list" class="sidebar-list" role="region" aria-live="polite"></div>
-
-        <!-- Profile Footer Strip -->
-        <footer class="sidebar-footer">
-          <button id="footer-profile-btn" type="button" class="my-profile-strip">
-            <span id="footer-my-avatar" class="avatar avatar-sm"></span>
-            <span class="my-profile-meta">
-              <strong id="footer-my-name">Your Profile</strong>
-              <span id="footer-my-status">@handle</span>
-            </span>
-          </button>
-          <button id="signout-btn" type="button" class="icon-btn" title="Sign out" aria-label="Sign out">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-          </button>
-        </footer>
-      </aside>
-
-      <!-- Main Chat Area -->
-      <main id="chat-pane" class="chat-pane">
-        <!-- Empty State when no chat selected -->
-        <div id="chat-empty-state" class="chat-empty-state">
-          <div class="empty-illustration" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
-              <rect x="8" y="12" width="34" height="24" rx="8" stroke="currentColor" stroke-width="2.2" />
-              <path d="M16 36l-6 7v-7" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
-              <rect x="26" y="28" width="30" height="22" rx="7" fill="var(--surface)" stroke="currentColor" stroke-width="2.2" />
-              <circle cx="35" cy="39" r="1.6" fill="currentColor" />
-              <circle cx="41" cy="39" r="1.6" fill="currentColor" />
-              <circle cx="47" cy="39" r="1.6" fill="currentColor" />
-            </svg>
-          </div>
-          <h2>Select a conversation</h2>
-          <p>Choose a chat from the sidebar, find friends in Discover, or create a new group to start talking.</p>
-          <div class="empty-actions">
-            <button id="empty-discover-btn" type="button" class="btn btn-primary">Find friends</button>
-            <button id="empty-group-btn" type="button" class="btn btn-secondary">Create group</button>
-          </div>
-        </div>
-
-        <!-- Active Conversation View -->
-        <section id="chat-active-view" class="chat-active-view hidden">
-          <header class="chat-header">
-            <div class="chat-header-left">
-              <button id="mobile-back-btn" type="button" class="icon-btn mobile-only" aria-label="Back to conversations">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-              </button>
-              <button id="chat-header-profile-btn" type="button" class="chat-header-identity">
-                <span id="chat-header-avatar" class="avatar avatar-md"></span>
-                <span class="chat-header-text">
-                  <strong id="chat-header-name">Conversation</strong>
-                  <span id="chat-header-subtitle">Active conversation</span>
-                </span>
-              </button>
-            </div>
-
-            <div class="chat-header-actions">
-              <button id="header-nickname-btn" type="button" class="btn btn-ghost btn-sm" title="Set nickname">
-                Nickname
-              </button>
-              <button id="header-info-btn" type="button" class="icon-btn" title="Conversation details" aria-label="Conversation details">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="16" x2="12" y2="12" />
-                  <line x1="12" y1="8" x2="12.01" y2="8" />
-                </svg>
-              </button>
-            </div>
-          </header>
-
-          <div id="messages-container" class="messages-container" role="log" aria-live="polite"></div>
-
-          <!-- Blocked Notice (shown instead of composer when blocked) -->
-          <div id="blocked-banner" class="blocked-banner hidden">
-            <p id="blocked-banner-text">You blocked this user. Unblock to resume messaging.</p>
-            <button id="blocked-unblock-btn" type="button" class="btn btn-secondary btn-sm">Unblock</button>
-          </div>
-
-          <!-- Composer -->
-          <div id="composer-area" class="composer-area">
-            <div id="reply-bar" class="reply-bar hidden">
-              <div class="reply-bar-text">
-                <strong id="reply-bar-author">Replying</strong>
-                <span id="reply-bar-preview"></span>
-              </div>
-              <button id="reply-cancel-btn" type="button" class="icon-btn icon-btn-sm" aria-label="Cancel reply">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-
-            <!-- Emoji Picker Popover -->
-            <div id="emoji-picker" class="emoji-picker hidden" role="dialog" aria-label="Emoji picker">
-              <div class="emoji-picker-head">
-                <input id="emoji-search" type="search" placeholder="Search emoji…" autocomplete="off" />
-              </div>
-              <div id="emoji-categories" class="emoji-categories" role="tablist"></div>
-              <div id="emoji-grid" class="emoji-grid"></div>
-            </div>
-
-            <form id="message-form" class="composer-form">
-              <button id="emoji-toggle-btn" type="button" class="icon-btn" title="Emoji" aria-label="Insert emoji" aria-expanded="false">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-                  <line x1="9" y1="9" x2="9.01" y2="9" />
-                  <line x1="15" y1="9" x2="15.01" y2="9" />
-                </svg>
-              </button>
-              <textarea
-                id="message-input"
-                rows="1"
-                maxlength="1500"
-                placeholder="Write a message…"
-                aria-label="Message"
-              ></textarea>
-              <button id="send-message-btn" type="submit" class="btn btn-primary send-btn" aria-label="Send message">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="22" y1="2" x2="11" y2="13" />
-                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                </svg>
-              </button>
-            </form>
-          </div>
-        </section>
-      </main>
-
-      <!-- Right Details Drawer -->
-      <aside id="info-drawer" class="info-drawer hidden" aria-label="Conversation details">
-        <header class="drawer-header">
-          <h3 id="drawer-title">Details</h3>
-          <button id="close-drawer-btn" type="button" class="icon-btn" aria-label="Close details">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </header>
-        <div id="drawer-body" class="drawer-body"></div>
-      </aside>
-    </div>
-
-    <!-- Modal: Customize Profile -->
-    <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <!-- Project Lightbox Modal -->
+    <div id="project-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="proj-modal-title">
       <div class="modal-card modal-lg">
-        <header class="modal-header">
-          <h2 id="profile-modal-title">Customize Profile</h2>
-          <button type="button" class="icon-btn" data-close-modal="profile-modal" aria-label="Close">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        <div class="lightbox-media">
+          <img id="proj-modal-img" src="" alt="" referrerpolicy="no-referrer" />
+          <button type="button" class="lightbox-close" data-close-modal="project-modal" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
           </button>
-        </header>
-
-        <form id="profile-form" class="modal-body profile-grid">
-          <div class="profile-preview-col">
-            <div class="profile-preview-card" id="profile-preview-card">
-              <div class="preview-banner" id="profile-preview-banner"></div>
-              <div class="preview-avatar-wrap">
-                <span id="profile-preview-avatar" class="avatar avatar-xl"></span>
-              </div>
-              <h3 id="profile-preview-name">Your Name</h3>
-              <p class="preview-handle" id="profile-preview-handle">@handle</p>
-              <p class="preview-mood" id="profile-preview-mood"></p>
-              <p class="preview-bio" id="profile-preview-bio">Add a short bio to introduce yourself.</p>
-            </div>
-
-            <div class="field-group">
-              <label>Profile Accent</label>
-              <div id="profile-accent-swatches" class="swatch-row"></div>
-            </div>
-          </div>
-
-          <div class="profile-fields-col">
-            <div class="field-row">
-              <div class="field-group">
-                <label for="prof-name">Display name</label>
-                <input id="prof-name" type="text" maxlength="60" required />
-              </div>
-              <div class="field-group">
-                <label for="prof-handle">Username (@handle)</label>
-                <input id="prof-handle" type="text" maxlength="32" minlength="2" pattern="[a-z0-9_]+" required placeholder="your_name" />
-              </div>
-            </div>
-
-            <div class="field-group">
-              <label for="prof-bio">Bio</label>
-              <textarea id="prof-bio" rows="2" maxlength="220" placeholder="Tell friends a little about you…"></textarea>
-            </div>
-
-            <div class="field-row">
-              <div class="field-group field-narrow">
-                <label for="prof-status-emoji">Mood emoji</label>
-                <input id="prof-status-emoji" type="text" maxlength="12" placeholder="😊" />
-              </div>
-              <div class="field-group">
-                <label for="prof-status-text">Status message</label>
-                <input id="prof-status-text" type="text" maxlength="60" placeholder="Available to chat" />
-              </div>
-            </div>
-
-            <div class="field-group">
-              <label>Avatar style</label>
-              <div class="segmented-row" role="radiogroup" aria-label="Avatar style">
-                <button type="button" class="seg-btn active" data-avatar-type="monogram">Initials</button>
-                <button type="button" class="seg-btn" data-avatar-type="emoji">Emoji</button>
-                <button type="button" class="seg-btn" data-avatar-type="url">Photo URL</button>
-              </div>
-            </div>
-
-            <div id="avatar-emoji-picker" class="field-group hidden">
-              <label for="prof-avatar-emoji">Pick an emoji avatar</label>
-              <div id="prof-emoji-presets" class="emoji-preset-row"></div>
-              <input id="prof-avatar-emoji" type="text" maxlength="12" placeholder="Or type any emoji…" />
-            </div>
-
-            <div id="avatar-url-field" class="field-group hidden">
-              <label for="prof-avatar-url">Avatar image URL (https://)</label>
-              <input id="prof-avatar-url" type="url" maxlength="500" placeholder="https://example.com/photo.jpg" />
-            </div>
-
-            <p id="profile-error" class="inline-error hidden" role="alert"></p>
-
-            <div class="modal-footer-inline">
-              <button type="button" class="btn btn-secondary" data-close-modal="profile-modal">Cancel</button>
-              <button type="submit" class="btn btn-primary" id="save-profile-btn">Save Profile</button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Modal: Create Group -->
-    <div id="group-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="group-modal-title">
-      <div class="modal-card">
-        <header class="modal-header">
-          <h2 id="group-modal-title">Create Group</h2>
-          <button type="button" class="icon-btn" data-close-modal="group-modal" aria-label="Close">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-          </button>
-        </header>
-
-        <form id="group-form" class="modal-body">
-          <div class="field-row">
-            <div class="field-group field-narrow">
-              <label for="group-emoji">Icon</label>
-              <input id="group-emoji" type="text" maxlength="12" value="💬" />
-            </div>
-            <div class="field-group">
-              <label for="group-name">Group name</label>
-              <input id="group-name" type="text" maxlength="60" required placeholder="Weekend Hangout" />
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label for="group-desc">Description (optional)</label>
-            <input id="group-desc" type="text" maxlength="220" placeholder="What is this group about?" />
-          </div>
-
-          <div class="field-group">
-            <label>Group color</label>
-            <div id="group-accent-swatches" class="swatch-row"></div>
-          </div>
-
-          <div class="field-group">
-            <label>Add friends</label>
-            <div id="group-friends-picker" class="checklist-box"></div>
-          </div>
-
-          <p id="group-error" class="inline-error hidden" role="alert"></p>
-
-          <div class="modal-footer-inline">
-            <button type="button" class="btn btn-secondary" data-close-modal="group-modal">Cancel</button>
-            <button type="submit" class="btn btn-primary" id="create-group-submit">Create Group</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Modal: Set Nickname -->
-    <div id="nickname-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="nickname-modal-title">
-      <div class="modal-card modal-sm">
-        <header class="modal-header">
-          <h2 id="nickname-modal-title">Set Nickname</h2>
-          <button type="button" class="icon-btn" data-close-modal="nickname-modal" aria-label="Close">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-          </button>
-        </header>
-        <form id="nickname-form" class="modal-body">
-          <p id="nickname-modal-desc" class="modal-helper"></p>
-          <div class="field-group">
-            <label for="nickname-input">Nickname</label>
-            <input id="nickname-input" type="text" maxlength="40" placeholder="Enter a nickname…" />
-          </div>
-          <p id="nickname-error" class="inline-error hidden" role="alert"></p>
-          <div class="modal-footer-inline">
-            <button type="button" id="clear-nickname-btn" class="btn btn-ghost">Clear</button>
-            <button type="submit" class="btn btn-primary">Save</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Modal: Confirm Action (no window.confirm / window.alert) -->
-    <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-      <div class="modal-card modal-sm">
-        <header class="modal-header">
-          <h2 id="confirm-title">Confirm</h2>
-          <button type="button" class="icon-btn" data-close-modal="confirm-modal" aria-label="Close">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-          </button>
-        </header>
-        <div class="modal-body">
-          <p id="confirm-message" class="modal-helper"></p>
-          <div class="modal-footer-inline">
-            <button type="button" class="btn btn-secondary" data-close-modal="confirm-modal">Cancel</button>
-            <button type="button" id="confirm-ok-btn" class="btn btn-danger">Confirm</button>
+        </div>
+        <div class="lightbox-body">
+          <p class="meta-line" id="proj-modal-meta"></p>
+          <h2 id="proj-modal-title"></h2>
+          <p id="proj-modal-desc" class="lead-prose"></p>
+          <p id="proj-modal-tools" class="meta-line"></p>
+          <div class="lightbox-actions">
+            <a id="proj-modal-live" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hidden">Live Preview</a>
+            <a id="proj-modal-repo" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm hidden">Source Code</a>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Toast Notifications -->
+    <!-- Admin Studio Full-Height Drawer -->
+    <aside id="admin-overlay" class="admin-overlay hidden" role="dialog" aria-modal="true" aria-label="Admin Studio">
+      <div class="admin-backdrop" id="admin-backdrop"></div>
+      <div class="admin-panel">
+        <header class="admin-header">
+          <div>
+            <h2>Admin Studio</h2>
+            <p class="meta-line" id="admin-user-label">Manage every section live via Firebase</p>
+          </div>
+          <div class="admin-header-actions">
+            <button type="button" id="admin-signout-btn" class="btn btn-outline btn-sm hidden">Sign out</button>
+            <button type="button" id="close-admin-btn" class="icon-btn" aria-label="Close Admin Studio">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Auth Gate inside Admin Panel -->
+        <div id="admin-auth-gate" class="admin-gate">
+          <h3>Sign in as Owner</h3>
+          <p>Sign in with your Google account (<strong>Sharminakter320820@gmail.com</strong>) to edit your portfolio, projects, skills, resume, and read visitor messages.</p>
+          <button type="button" id="admin-google-btn" class="btn btn-primary">Continue with Google</button>
+          <p id="admin-auth-error" class="form-status error hidden"></p>
+        </div>
+
+        <!-- Wrong Account Warning -->
+        <div id="admin-denied-gate" class="admin-gate hidden">
+          <h3>Admin access restricted</h3>
+          <p id="admin-denied-text">This account does not have edit permission for this portfolio.</p>
+          <button type="button" id="admin-switch-btn" class="btn btn-outline">Switch account</button>
+        </div>
+
+        <!-- Admin CMS Workspace -->
+        <div id="admin-workspace" class="admin-workspace hidden">
+          <div class="admin-tabs" role="tablist">
+            <button type="button" class="admin-tab active" data-admin-tab="profile">Profile</button>
+            <button type="button" class="admin-tab" data-admin-tab="projects">Projects</button>
+            <button type="button" class="admin-tab" data-admin-tab="skills">Skills</button>
+            <button type="button" class="admin-tab" data-admin-tab="timeline">Resume</button>
+            <button type="button" class="admin-tab" data-admin-tab="certs">Certificates</button>
+            <button type="button" class="admin-tab" data-admin-tab="inbox">
+              Inbox <span id="admin-unread-count" class="tabular-nums"></span>
+            </button>
+          </div>
+
+          <div id="admin-seed-bar" class="seed-bar hidden">
+            <span>Database is currently empty. Load starter content into Firebase so you can edit everything easily?</span>
+            <button type="button" id="seed-starter-btn" class="btn btn-primary btn-sm">Load Starter Content</button>
+          </div>
+
+          <div id="admin-body" class="admin-body"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Confirm Dialog -->
+    <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-sm">
+        <div class="lightbox-body">
+          <h3 id="confirm-title">Confirm action</h3>
+          <p id="confirm-message" class="meta-line" style="margin-top:8px;"></p>
+          <div class="lightbox-actions" style="justify-content:flex-end;margin-top:20px;">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="confirm-modal">Cancel</button>
+            <button type="button" id="confirm-ok-btn" class="btn btn-danger btn-sm">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
     <script type="module" src="./app.js"></script>

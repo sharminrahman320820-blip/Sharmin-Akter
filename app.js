@@ -16,51 +16,150 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
+  addDoc,
   onSnapshot,
   query,
-  where,
   orderBy,
   limit,
-  limitToLast,
   writeBatch,
   serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 
-/* ─── Constants ─────────────────────────────────────────────────────── */
-const ACCENT_COLORS = [
-  '#0f766e',
-  '#2563eb',
-  '#7c3aed',
-  '#be123c',
-  '#d97706',
-  '#0284c7',
-  '#475569',
-  '#059669',
+/* ─── Constants & Defaults ──────────────────────────────────────────── */
+const ADMIN_EMAIL = 'sharminakter320820@gmail.com';
+const ACCENT_SWATCHES = ['#0f766e', '#1d4ed8', '#be123c', '#9333ea', '#b45309', '#1e293b'];
+const PRESET_IMAGES = [
+  { label: 'Portrait', url: './src/assets/images/hero_portrait_sharmin_1798364744781.jpg' },
+  { label: 'Web Desk', url: './src/assets/images/project_web_design_1798364744911.jpg' },
+  { label: 'Stationery', url: './src/assets/images/project_brand_identity_1798364745528.jpg' },
+  { label: 'Mobile', url: './src/assets/images/project_mobile_product_1798364744936.jpg' },
 ];
 
-const AVATAR_EMOJIS = ['😊', '🚀', '☕', '🎧', '🌙', '✨', '🎨', '📚', '🌿', '🐱', '🔥', '💬'];
-const QUICK_REACTIONS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
-
-const EMOJI_DATA = {
-  Smileys: [
-    '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩',
-    '😘','😗','😚','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐',
-    '😑','😶','😏','😒','🙄','😬','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🥳',
-    '😎','🤓','🧐','😕','😟','🙁','😮','😯','😲','😳','🥺','😦','😢','😭','😱','😤',
-  ],
-  Gestures: [
-    '👍','👎','👌','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝️','✋','🤚','🖐️',
-    '👋','👏','🙌','👐','🤲','🤝','🙏','💪','🫂','🫶','❤️','🧡','💛','💚','💙','💜',
-  ],
-  Hearts: [
-    '❤️','🩷','🧡','💛','💚','💙','🩵','💜','🤎','🖤','🤍','💔','❤️‍🔥','💕','💞','💓',
-    '💗','💖','💘','💝','💟','💌','🌹','🌸','🌺','🌷','🌻','✨','💫','⭐','🌟','🎉',
-  ],
-  Fun: [
-    '☕','🍵','🧋','🍕','🍔','🍟','🍰','🍩','🍫','🍿','🎮','🎧','🎵','🎸','🎬','📸',
-    '📚','💻','🚀','🌙','☀️','🌈','⚡','🔥','💎','🎁','🎈','🏆','⚽','🏀','✈️','🏠',
-  ],
+const DEFAULT_SITE = {
+  fullName: 'Sharmin Akter',
+  brandMark: 'Sharmin Akter',
+  tagline: 'Web Designer & Frontend Developer · Dhaka',
+  heroHeadline: 'Crafting thoughtful digital experiences with warmth and clarity.',
+  heroBio:
+    'I am Sharmin Akter. I design and build responsive websites, clean interfaces, and expressive brand identities that help ideas feel effortless online.',
+  heroImageUrl: './src/assets/images/hero_portrait_sharmin_1798364744781.jpg',
+  aboutHeading: 'Designing calm, functional spaces on the web.',
+  aboutBio:
+    'I specialize in turning concepts into fast, expressive, and accessible websites. Combining clean typography with structured HTML, CSS, JavaScript, and modern cloud backends like Firebase, I focus on creating digital work that feels honest, intuitive, and easy to manage.',
+  location: 'Dhaka, Bangladesh',
+  email: 'Sharminakter320820@gmail.com',
+  phone: '',
+  resumeUrl: '',
+  availability: 'Open for freelance & collaborations',
+  stat1Value: '03+',
+  stat1Label: 'Years of creative practice',
+  stat2Value: '24+',
+  stat2Label: 'Web & brand projects',
+  stat3Value: '100%',
+  stat3Label: 'Responsive & user-focused',
+  socialGithub: 'https://github.com/',
+  socialLinkedin: 'https://linkedin.com/',
+  socialFacebook: 'https://facebook.com/',
+  socialInstagram: '',
+  socialBehance: '',
+  accentColor: '#0f766e',
 };
+
+const DEFAULT_PROJECTS = [
+  {
+    id: 'starter-1',
+    title: 'Editorial Web Workspace',
+    category: 'Web Design',
+    year: '2026',
+    tools: 'HTML, CSS, JavaScript, Firebase',
+    summary: 'A clean, responsive portfolio and real-time content studio built with pure web fundamentals.',
+    description:
+      'Designed with editorial restraint, warm gallery surfaces, and an integrated Firebase admin dashboard so every headline, project, and contact inquiry can be managed live from the browser.',
+    imageUrl: './src/assets/images/project_web_design_1798364744911.jpg',
+    liveUrl: '',
+    repoUrl: '',
+    featured: true,
+    sortOrder: 1,
+  },
+  {
+    id: 'starter-2',
+    title: 'Monogram Brand Identity',
+    category: 'Branding',
+    year: '2025',
+    tools: 'Brand Strategy, Typography, Print',
+    summary: 'Minimalist visual identity system featuring custom embossed stationery and botanical color tones.',
+    description:
+      'A cohesive visual system built around tactile paper textures, restrained typography, and calm muted greens tailored for independent studios and personal brands.',
+    imageUrl: './src/assets/images/project_brand_identity_1798364745528.jpg',
+    liveUrl: '',
+    repoUrl: '',
+    featured: false,
+    sortOrder: 2,
+  },
+  {
+    id: 'starter-3',
+    title: 'Companion Mobile Experience',
+    category: 'Product',
+    year: '2025',
+    tools: 'UI/UX, Responsive Design, Prototyping',
+    summary: 'Touch-friendly mobile interface designed for fast everyday communication and clear navigation.',
+    description:
+      'Crafted mobile-first with generous tap targets, clear typographic hierarchy, and seamless dark and light mode adaptation across screen sizes.',
+    imageUrl: './src/assets/images/project_mobile_product_1798364744936.jpg',
+    liveUrl: '',
+    repoUrl: '',
+    featured: false,
+    sortOrder: 3,
+  },
+];
+
+const DEFAULT_SKILLS = [
+  { id: 'sk-1', name: 'HTML5 & Semantic Markup', category: 'Development', level: 95, sortOrder: 1 },
+  { id: 'sk-2', name: 'CSS3 & Responsive Layout', category: 'Development', level: 92, sortOrder: 2 },
+  { id: 'sk-3', name: 'JavaScript (ES6+)', category: 'Development', level: 85, sortOrder: 3 },
+  { id: 'sk-4', name: 'UI & Editorial Web Design', category: 'Design', level: 90, sortOrder: 4 },
+  { id: 'sk-5', name: 'Brand Visual Systems', category: 'Design', level: 84, sortOrder: 5 },
+  { id: 'sk-6', name: 'Typography & Color', category: 'Design', level: 88, sortOrder: 6 },
+  { id: 'sk-7', name: 'Firebase & Firestore', category: 'Tools', level: 86, sortOrder: 7 },
+  { id: 'sk-8', name: 'Git & GitHub Pages', category: 'Tools', level: 90, sortOrder: 8 },
+  { id: 'sk-9', name: 'Figma & Prototyping', category: 'Tools', level: 82, sortOrder: 9 },
+];
+
+const DEFAULT_TIMELINE = [
+  {
+    id: 'tl-1',
+    type: 'experience',
+    period: '2024 — Present',
+    title: 'Independent Web Designer & Developer',
+    organization: 'Freelance Studio',
+    description: 'Designing and building responsive personal websites, portfolios, and Firebase-backed web apps for clients.',
+    sortOrder: 1,
+  },
+  {
+    id: 'tl-2',
+    type: 'experience',
+    period: '2022 — 2024',
+    title: 'Frontend & Creative Contributor',
+    organization: 'Digital Projects & Community',
+    description: 'Focused on clean HTML, CSS, JavaScript interfaces, blogging templates, and mobile-first UX improvements.',
+    sortOrder: 2,
+  },
+  {
+    id: 'tl-3',
+    type: 'education',
+    period: '2021 — 2025',
+    title: 'Bachelor Degree Program',
+    organization: 'University / College',
+    description: 'Click Admin Studio anytime to update your exact degree, institution name, and academic highlights.',
+    sortOrder: 1,
+  },
+];
+
+const DEFAULT_CERTS = [
+  { id: 'ct-1', title: 'Responsive Web Design', issuer: 'Add your issuer in Admin Studio', year: '2025', credentialUrl: '', sortOrder: 1 },
+  { id: 'ct-2', title: 'JavaScript Fundamentals', issuer: 'Add your issuer in Admin Studio', year: '2024', credentialUrl: '', sortOrder: 2 },
+  { id: 'ct-3', title: 'Firebase Web Development', issuer: 'Add your issuer in Admin Studio', year: '2025', credentialUrl: '', sortOrder: 3 },
+];
 
 const OperationType = Object.freeze({
   CREATE: 'create',
@@ -84,13 +183,6 @@ function handleFirestoreError(error, operationType, path) {
       userId: auth?.currentUser?.uid || null,
       email: auth?.currentUser?.email || null,
       emailVerified: auth?.currentUser?.emailVerified ?? null,
-      isAnonymous: auth?.currentUser?.isAnonymous ?? null,
-      tenantId: auth?.currentUser?.tenantId || null,
-      providerInfo:
-        auth?.currentUser?.providerData?.map((p) => ({
-          providerId: p.providerId,
-          email: p.email,
-        })) || [],
     },
     operationType,
     path,
@@ -105,52 +197,39 @@ async function testConnection() {
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
       console.error('Please check your Firebase configuration.');
-      showToast('Unable to reach database. Check your connection.', true);
     }
   }
 }
 
 /* ─── Application State ─────────────────────────────────────────────── */
 const state = {
+  theme: localStorage.getItem('sharmin_theme') || 'light',
+  hasRemoteSite: false,
+  hasRemoteProjects: false,
+  site: { ...DEFAULT_SITE },
+  projects: [...DEFAULT_PROJECTS],
+  skills: [...DEFAULT_SKILLS],
+  timeline: [...DEFAULT_TIMELINE],
+  certs: [...DEFAULT_CERTS],
+  messages: [],
+
+  activeCategory: 'All',
   user: null,
-  myProfile: null,
-  theme: localStorage.getItem('kotha_theme') || 'light',
-  activeTab: 'chats', // 'chats' | 'friends' | 'requests' | 'discover'
-  friendsSubfilter: 'all', // 'all' | 'blocked'
-  searchQuery: '',
-
-  profiles: new Map(), // uid -> publicProfile
-  friendships: new Map(), // friendshipId -> doc
-  friendIds: new Set(),
-  incomingRequests: new Map(), // reqId -> doc
-  outgoingRequests: new Map(), // reqId -> doc
-  nicknames: new Map(), // targetUid -> nickname string
-  blocks: new Set(), // targetUids I blocked
-  blockedByActivePeer: false,
-
-  conversations: new Map(), // convId -> doc
-  activeConvId: null,
-  activeMembers: new Map(), // uid -> member doc
-  activeMessages: [],
-  replyTo: null, // { id, text, senderId }
-
-  drawerOpen: false,
-  activeEmojiCategory: 'Smileys',
-  profileAccentDraft: ACCENT_COLORS[0],
-  profileAvatarTypeDraft: 'monogram',
-  groupAccentDraft: ACCENT_COLORS[0],
-
-  unsubs: [],
-  convUnsubs: [],
+  isAdmin: false,
+  adminTab: 'profile',
+  editingProjectId: null,
+  editingSkillId: null,
+  editingTimelineId: null,
+  editingCertId: null,
   confirmCallback: null,
-  nicknameTarget: null, // { mode: 'personal' | 'group', targetId, convId, label }
+  inboxUnsub: null,
 };
 
-/* ─── DOM Helpers ───────────────────────────────────────────────────── */
+/* ─── Helpers ───────────────────────────────────────────────────────── */
 const $ = (id) => document.getElementById(id);
 
-function escapeHtml(value) {
-  return String(value ?? '')
+function escapeHtml(val) {
+  return String(val ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -158,2199 +237,1248 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function showToast(message, isError = false) {
-  const container = $('toast-container');
+function isSafeUrl(url) {
+  if (!url) return false;
+  const s = String(url).trim();
+  return /^(https?:\/\/|\.\/|\/)/i.test(s);
+}
+
+function showToast(msg, isError = false) {
+  const wrap = $('toast-container');
   const el = document.createElement('div');
   el.className = `toast${isError ? ' error' : ''}`;
-  el.textContent = message;
-  container.appendChild(el);
-  setTimeout(() => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(6px)';
-    setTimeout(() => el.remove(), 220);
-  }, 2800);
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
 }
 
 function applyTheme(theme) {
   state.theme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', state.theme);
-  localStorage.setItem('kotha_theme', state.theme);
-  const authToggle = $('auth-theme-toggle');
-  if (authToggle) {
-    authToggle.textContent = state.theme === 'dark' ? 'Light mode' : 'Dark mode';
-  }
+  localStorage.setItem('sharmin_theme', state.theme);
+  $('theme-toggle-btn').textContent = state.theme === 'dark' ? 'Light mode' : 'Dark mode';
 }
 
-async function toggleTheme() {
-  const next = state.theme === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
-  if (state.user) {
-    try {
-      await updateDoc(doc(db, 'users', state.user.uid, 'private', 'account'), {
-        theme: next,
-        updatedAt: serverTimestamp(),
-      });
-    } catch {
-      // Ignore if private doc not created yet
-    }
-  }
+function applyAccentColor(hex) {
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex || '')) return;
+  document.documentElement.style.setProperty('--accent', hex);
+  document.documentElement.style.setProperty('--accent-hover', hex);
+  document.documentElement.style.setProperty('--accent-soft', `color-mix(in srgb, ${hex} 13%, transparent)`);
 }
 
-function openModal(id) {
-  $(id)?.classList.remove('hidden');
-}
-
-function closeModal(id) {
-  $(id)?.classList.add('hidden');
-}
-
-function openConfirm(title, message, okLabel, onConfirm) {
+function openConfirm(title, message, onConfirm) {
   $('confirm-title').textContent = title;
   $('confirm-message').textContent = message;
-  $('confirm-ok-btn').textContent = okLabel || 'Confirm';
   state.confirmCallback = onConfirm;
-  openModal('confirm-modal');
+  $('confirm-modal').classList.remove('hidden');
 }
 
-function sortedPair(a, b) {
-  return a < b ? [a, b] : [b, a];
+function isUserAdmin(user) {
+  return Boolean(
+    user &&
+      user.emailVerified &&
+      typeof user.email === 'string' &&
+      user.email.toLowerCase() === ADMIN_EMAIL,
+  );
 }
 
-function dmConvId(a, b) {
-  const [x, y] = sortedPair(a, b);
-  return `dm_${x}_${y}`;
-}
-
-function sanitizeHandle(raw) {
-  const cleaned = String(raw || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9_]/g, '_')
-    .replace(/_+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .slice(0, 32);
-  return cleaned.length >= 2 ? cleaned : 'user_' + Math.floor(Math.random() * 900 + 100);
-}
-
-function getInitials(name) {
-  const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
-function isSafeHttpUrl(url) {
-  return typeof url === 'string' && /^https?:\/\/.+/.test(url.trim());
-}
-
-function renderAvatarInto(el, profile, fallbackColor = '#0f766e', fallbackText = '?') {
-  if (!el) return;
-  const color = profile?.accentColor || fallbackColor;
-  el.style.backgroundColor = color;
-  el.innerHTML = '';
-
-  if (profile?.avatarType === 'url' && isSafeHttpUrl(profile.avatarValue)) {
-    const img = document.createElement('img');
-    img.src = profile.avatarValue.trim();
-    img.alt = profile.displayName || 'Avatar';
-    img.referrerPolicy = 'no-referrer';
-    img.onerror = () => {
-      el.innerHTML = '';
-      el.textContent = getInitials(profile.displayName || fallbackText);
-    };
-    el.appendChild(img);
-    return;
-  }
-
-  if (profile?.avatarType === 'emoji' && profile.avatarValue) {
-    el.textContent = profile.avatarValue;
-    return;
-  }
-
-  el.textContent = getInitials(profile?.displayName || fallbackText);
-}
-
-function buildAvatarHtml(profile, sizeClass = 'avatar-md', groupConv = null) {
-  if (groupConv && groupConv.type === 'group') {
-    const bg = escapeHtml(groupConv.accentColor || '#0f766e');
-    const icon = escapeHtml(groupConv.iconEmoji || '💬');
-    return `<span class="avatar ${sizeClass}" style="background:${bg}">${icon}</span>`;
-  }
-  const bg = escapeHtml(profile?.accentColor || '#0f766e');
-  if (profile?.avatarType === 'url' && isSafeHttpUrl(profile.avatarValue)) {
-    return `<span class="avatar ${sizeClass}" style="background:${bg}"><img src="${escapeHtml(
-      profile.avatarValue.trim(),
-    )}" alt="${escapeHtml(profile.displayName || 'Avatar')}" referrerpolicy="no-referrer" /></span>`;
-  }
-  if (profile?.avatarType === 'emoji' && profile.avatarValue) {
-    return `<span class="avatar ${sizeClass}" style="background:${bg}">${escapeHtml(profile.avatarValue)}</span>`;
-  }
-  return `<span class="avatar ${sizeClass}" style="background:${bg}">${escapeHtml(
-    getInitials(profile?.displayName || '?'),
-  )}</span>`;
-}
-
-function getOtherMemberId(conv) {
-  if (!conv || conv.type !== 'dm' || !state.user) return null;
-  return conv.memberIds.find((id) => id !== state.user.uid) || null;
-}
-
-function getDisplayName(uid, convId = null) {
-  if (uid === state.user?.uid) {
-    const groupNick = convId === state.activeConvId ? state.activeMembers.get(uid)?.groupNickname : '';
-    if (groupNick) return groupNick;
-    return state.myProfile?.displayName || 'You';
-  }
-  // If inside active group conversation, prefer group nickname, then personal nickname, then real display name
-  if (convId && convId === state.activeConvId) {
-    const conv = state.conversations.get(convId);
-    if (conv?.type === 'group') {
-      const gNick = state.activeMembers.get(uid)?.groupNickname;
-      if (gNick) return gNick;
-    }
-  }
-  const personalNick = state.nicknames.get(uid);
-  if (personalNick) return personalNick;
-  return state.profiles.get(uid)?.displayName || 'User';
-}
-
-function getRealName(uid) {
-  if (uid === state.user?.uid) return state.myProfile?.displayName || 'You';
-  return state.profiles.get(uid)?.displayName || 'User';
-}
-
-function formatTimeShort(ts) {
+function formatDate(ts) {
   if (!ts) return '';
   const d = ts.toDate ? ts.toDate() : new Date(ts);
   if (Number.isNaN(d.getTime())) return '';
-  const now = new Date();
-  const sameDay =
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate();
-  if (sameDay) {
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-  return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-function formatMessageTime(ts) {
-  if (!ts) return 'Sending…';
-  const d = ts.toDate ? ts.toDate() : new Date(ts);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-
-function formatDateHeading(ts) {
-  if (!ts) return 'Today';
-  const d = ts.toDate ? ts.toDate() : new Date(ts);
-  const now = new Date();
-  const sameDay =
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate();
-  if (sameDay) return 'Today';
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  if (
-    d.getFullYear() === yesterday.getFullYear() &&
-    d.getMonth() === yesterday.getMonth() &&
-    d.getDate() === yesterday.getDate()
-  ) {
-    return 'Yesterday';
-  }
-  return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-}
-
-function tsMillis(ts) {
-  if (!ts) return Date.now();
-  if (typeof ts.toMillis === 'function') return ts.toMillis();
-  if (ts.seconds) return ts.seconds * 1000;
-  return 0;
-}
-
-/* ─── Account Bootstrap ──────────────────────────────────────────────── */
-async function ensureUserProfiles(user) {
-  const pubRef = doc(db, 'publicProfiles', user.uid);
-  const privRef = doc(db, 'users', user.uid, 'private', 'account');
-
-  let pubSnap;
+/* ─── Load Public Portfolio Data from Firestore ─────────────────────── */
+async function loadPublicPortfolio() {
   try {
-    pubSnap = await getDoc(pubRef);
+    const siteSnap = await getDoc(doc(db, 'portfolioSite', 'profile'));
+    if (siteSnap.exists()) {
+      state.site = { ...DEFAULT_SITE, ...siteSnap.data() };
+      state.hasRemoteSite = true;
+    } else {
+      state.site = { ...DEFAULT_SITE };
+      state.hasRemoteSite = false;
+    }
   } catch (err) {
-    handleFirestoreError(err, OperationType.GET, `publicProfiles/${user.uid}`);
+    console.warn('Site profile read fallback:', err);
   }
 
-  if (!pubSnap.exists()) {
-    const baseName = (user.displayName || 'Kotha User').trim().slice(0, 60);
-    const emailPrefix = (user.email || 'user').split('@')[0];
-    const uniqueSuffix = user.uid.slice(0, 4).toLowerCase().replace(/[^a-z0-9]/g, '');
-    const handle = sanitizeHandle(`${emailPrefix}_${uniqueSuffix}`);
-    const hasPhoto = isSafeHttpUrl(user.photoURL);
-    const newPub = {
-      userId: user.uid,
-      displayName: baseName,
-      handle,
-      bio: '',
-      statusText: 'Available to chat',
-      statusEmoji: '👋',
-      avatarType: hasPhoto ? 'url' : 'monogram',
-      avatarValue: hasPhoto ? user.photoURL.slice(0, 500) : '',
-      accentColor: ACCENT_COLORS[0],
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+  try {
+    const projSnap = await getDocs(query(collection(db, 'portfolioProjects'), limit(50)));
+    if (!projSnap.empty) {
+      state.projects = projSnap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+      state.hasRemoteProjects = true;
+    } else {
+      state.projects = [...DEFAULT_PROJECTS];
+      state.hasRemoteProjects = false;
+    }
+  } catch (err) {
+    console.warn('Projects read fallback:', err);
+  }
+
+  try {
+    const skillSnap = await getDocs(query(collection(db, 'portfolioSkills'), limit(60)));
+    if (!skillSnap.empty) {
+      state.skills = skillSnap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+    }
+  } catch (err) {
+    console.warn('Skills read fallback:', err);
+  }
+
+  try {
+    const tlSnap = await getDocs(query(collection(db, 'portfolioTimeline'), limit(40)));
+    if (!tlSnap.empty) {
+      state.timeline = tlSnap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+    }
+  } catch (err) {
+    console.warn('Timeline read fallback:', err);
+  }
+
+  try {
+    const certSnap = await getDocs(query(collection(db, 'portfolioCertificates'), limit(40)));
+    if (!certSnap.empty) {
+      state.certs = certSnap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+    }
+  } catch (err) {
+    console.warn('Certificates read fallback:', err);
+  }
+
+  renderPortfolio();
+}
+
+/* ─── Render Public Portfolio ───────────────────────────────────────── */
+function renderPortfolio() {
+  const s = state.site;
+  applyAccentColor(s.accentColor || '#0f766e');
+
+  document.title = `${s.fullName} — Personal Portfolio`;
+  $('nav-brand').textContent = s.brandMark || s.fullName;
+  $('hero-tagline').textContent = s.tagline;
+  $('hero-headline').textContent = s.heroHeadline;
+  $('hero-bio').textContent = s.heroBio;
+
+  const heroImg = $('hero-image');
+  const heroFallback = $('hero-img-fallback');
+  if (isSafeUrl(s.heroImageUrl)) {
+    heroImg.src = s.heroImageUrl;
+    heroImg.alt = `Portrait of ${s.fullName}`;
+    heroImg.classList.remove('hidden');
+    heroFallback.classList.add('hidden');
+    heroImg.onerror = () => {
+      heroImg.classList.add('hidden');
+      heroFallback.textContent = (s.fullName || 'SA').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+      heroFallback.classList.remove('hidden');
     };
-    try {
-      await setDoc(pubRef, newPub);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, `publicProfiles/${user.uid}`);
-    }
-    state.myProfile = { ...newPub, createdAt: new Date(), updatedAt: new Date() };
   } else {
-    state.myProfile = pubSnap.data();
+    heroImg.classList.add('hidden');
+    heroFallback.classList.remove('hidden');
   }
 
-  let privSnap;
-  try {
-    privSnap = await getDoc(privRef);
-  } catch (err) {
-    handleFirestoreError(err, OperationType.GET, `users/${user.uid}/private/account`);
-  }
+  $('stat-1-value').textContent = s.stat1Value;
+  $('stat-1-label').textContent = s.stat1Label;
+  $('stat-2-value').textContent = s.stat2Value;
+  $('stat-2-label').textContent = s.stat2Label;
+  $('stat-3-value').textContent = s.stat3Value;
+  $('stat-3-label').textContent = s.stat3Label;
 
-  if (!privSnap.exists()) {
-    try {
-      await setDoc(privRef, {
-        userId: user.uid,
-        email: (user.email || '').slice(0, 200),
-        theme: state.theme,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}/private/account`);
-    }
+  $('about-heading').textContent = s.aboutHeading;
+  $('about-meta').textContent = [s.location, s.availability].filter(Boolean).join(' · ');
+  $('about-bio').textContent = s.aboutBio;
+
+  $('about-email-link').textContent = s.email || '—';
+  $('about-email-link').href = s.email ? `mailto:${s.email}` : '#contact';
+  $('about-location').textContent = s.location || '—';
+  $('about-availability').textContent = s.availability || '—';
+
+  const resumeLink = $('about-resume-link');
+  if (isSafeUrl(s.resumeUrl)) {
+    resumeLink.textContent = 'View Resume →';
+    resumeLink.href = s.resumeUrl;
+    resumeLink.target = '_blank';
+    resumeLink.rel = 'noopener noreferrer';
   } else {
-    const savedTheme = privSnap.data()?.theme;
-    if (savedTheme === 'light' || savedTheme === 'dark') {
-      applyTheme(savedTheme);
-    }
+    resumeLink.textContent = 'Request CV';
+    resumeLink.href = '#contact';
+    resumeLink.removeAttribute('target');
   }
 
-  state.profiles.set(user.uid, state.myProfile);
-  renderMyProfileUI();
-}
-
-/* ─── Real-Time Subscriptions ───────────────────────────────────────── */
-function clearSubscriptions() {
-  state.unsubs.forEach((fn) => fn());
-  state.unsubs = [];
-  clearConversationSubscriptions();
-}
-
-function clearConversationSubscriptions() {
-  state.convUnsubs.forEach((fn) => fn());
-  state.convUnsubs = [];
-}
-
-function startSubscriptions(uid) {
-  clearSubscriptions();
-
-  // 1. Public profiles directory (bounded)
-  const unsubProfiles = onSnapshot(
-    query(collection(db, 'publicProfiles'), limit(50)),
-    (snap) => {
-      snap.forEach((d) => {
-        const data = d.data();
-        state.profiles.set(d.id, data);
-        if (d.id === uid) {
-          state.myProfile = data;
-          renderMyProfileUI();
-        }
-      });
-      renderSidebar();
-      if (state.activeConvId) {
-        renderChatHeader();
-        if (state.drawerOpen) renderDrawer();
-      }
-    },
-    (err) => handleFirestoreError(err, OperationType.LIST, 'publicProfiles'),
-  );
-  state.unsubs.push(unsubProfiles);
-
-  // 2. Friendships
-  const unsubFriends = onSnapshot(
-    query(collection(db, 'friendships'), where('memberIds', 'array-contains', uid), limit(50)),
-    (snap) => {
-      state.friendships.clear();
-      state.friendIds.clear();
-      snap.forEach((d) => {
-        const data = d.data();
-        state.friendships.set(d.id, data);
-        const other = data.memberIds.find((id) => id !== uid);
-        if (other) state.friendIds.add(other);
-      });
-      renderSidebar();
-      if (state.activeConvId && state.drawerOpen) renderDrawer();
-    },
-    (err) => handleFirestoreError(err, OperationType.LIST, 'friendships'),
-  );
-  state.unsubs.push(unsubFriends);
-
-  // 3. Incoming Friend Requests
-  const unsubInReq = onSnapshot(
-    query(collection(db, 'friendRequests'), where('toUid', '==', uid), limit(50)),
-    (snap) => {
-      state.incomingRequests.clear();
-      snap.forEach((d) => state.incomingRequests.set(d.id, { id: d.id, ...d.data() }));
-      updateRequestBadge();
-      renderSidebar();
-    },
-    (err) => handleFirestoreError(err, OperationType.LIST, 'friendRequests'),
-  );
-  state.unsubs.push(unsubInReq);
-
-  // 4. Outgoing Friend Requests
-  const unsubOutReq = onSnapshot(
-    query(collection(db, 'friendRequests'), where('fromUid', '==', uid), limit(50)),
-    (snap) => {
-      state.outgoingRequests.clear();
-      snap.forEach((d) => state.outgoingRequests.set(d.id, { id: d.id, ...d.data() }));
-      renderSidebar();
-    },
-    (err) => handleFirestoreError(err, OperationType.LIST, 'friendRequests'),
-  );
-  state.unsubs.push(unsubOutReq);
-
-  // 5. Private Nicknames
-  const unsubNicks = onSnapshot(
-    query(collection(db, 'users', uid, 'nicknames'), where('ownerId', '==', uid), limit(100)),
-    (snap) => {
-      state.nicknames.clear();
-      snap.forEach((d) => {
-        state.nicknames.set(d.id, d.data().nickname);
-      });
-      renderSidebar();
-      if (state.activeConvId) {
-        renderChatHeader();
-        renderMessages();
-        if (state.drawerOpen) renderDrawer();
-      }
-    },
-    (err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/nicknames`),
-  );
-  state.unsubs.push(unsubNicks);
-
-  // 6. My Blocks
-  const unsubBlocks = onSnapshot(
-    query(collection(db, 'users', uid, 'blocks'), where('ownerId', '==', uid), limit(100)),
-    (snap) => {
-      state.blocks.clear();
-      snap.forEach((d) => state.blocks.add(d.id));
-      $('blocked-count').textContent = String(state.blocks.size);
-      renderSidebar();
-      if (state.activeConvId) {
-        updateBlockedBanner();
-        if (state.drawerOpen) renderDrawer();
-      }
-    },
-    (err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/blocks`),
-  );
-  state.unsubs.push(unsubBlocks);
-
-  // 7. Conversations
-  const unsubConvs = onSnapshot(
-    query(collection(db, 'conversations'), where('memberIds', 'array-contains', uid), limit(50)),
-    (snap) => {
-      state.conversations.clear();
-      snap.forEach((d) => state.conversations.set(d.id, { id: d.id, ...d.data() }));
-      if (state.activeConvId && !state.conversations.has(state.activeConvId)) {
-        closeActiveConversation();
-      }
-      renderSidebar();
-      if (state.activeConvId) {
-        renderChatHeader();
-        if (state.drawerOpen) renderDrawer();
-      }
-    },
-    (err) => handleFirestoreError(err, OperationType.LIST, 'conversations'),
-  );
-  state.unsubs.push(unsubConvs);
-}
-
-/* ─── Render My Profile ─────────────────────────────────────────────── */
-function renderMyProfileUI() {
-  const p = state.myProfile;
-  if (!p) return;
-  renderAvatarInto($('sidebar-my-avatar'), p);
-  renderAvatarInto($('footer-my-avatar'), p);
-  $('footer-my-name').textContent = p.displayName || 'Your Profile';
-  const mood = [p.statusEmoji, p.statusText].filter(Boolean).join(' ');
-  $('footer-my-status').textContent = mood || `@${p.handle}`;
-}
-
-function updateRequestBadge() {
-  const pending = [...state.incomingRequests.values()].filter((r) => r.status === 'pending').length;
-  const badge = $('requests-count');
-  if (pending > 0) {
-    badge.textContent = String(pending);
-    badge.classList.remove('hidden');
-  } else {
-    badge.classList.add('hidden');
-  }
-}
-
-/* ─── Sidebar Rendering ─────────────────────────────────────────────── */
-function renderSidebar() {
-  const list = $('sidebar-list');
-  if (!list || !state.user) return;
-  const q = state.searchQuery.trim().toLowerCase();
-
-  $('friends-subfilter').classList.toggle('hidden', state.activeTab !== 'friends');
-
-  if (state.activeTab === 'chats') {
-    const convs = [...state.conversations.values()]
-      .sort((a, b) => tsMillis(b.lastMessageAt) - tsMillis(a.lastMessageAt))
-      .filter((conv) => {
-        if (!q) return true;
-        if (conv.type === 'group') {
-          return (conv.title || '').toLowerCase().includes(q);
-        }
-        const otherId = getOtherMemberId(conv);
-        const nick = (state.nicknames.get(otherId) || '').toLowerCase();
-        const prof = state.profiles.get(otherId);
-        return (
-          nick.includes(q) ||
-          (prof?.displayName || '').toLowerCase().includes(q) ||
-          (prof?.handle || '').toLowerCase().includes(q)
-        );
-      });
-
-    if (convs.length === 0) {
-      list.innerHTML = `
-        <div class="sidebar-empty">
-          <strong>No conversations yet</strong>
-          Accept a friend request in Requests, find someone in Discover, or create a group.
-        </div>`;
-      return;
-    }
-
-    list.innerHTML = convs
-      .map((conv) => {
-        const isGroup = conv.type === 'group';
-        const otherId = isGroup ? null : getOtherMemberId(conv);
-        const otherProf = otherId ? state.profiles.get(otherId) : null;
-        const title = isGroup ? conv.title || 'Group' : getDisplayName(otherId);
-        const blockedTag = !isGroup && state.blocks.has(otherId) ? 'Blocked · ' : '';
-        const preview = conv.lastMessageText
-          ? `${conv.lastMessageSenderId === state.user.uid ? 'You: ' : ''}${conv.lastMessageText}`
-          : isGroup
-            ? `${conv.memberIds.length} members`
-            : 'Say hello 👋';
-        const activeClass = conv.id === state.activeConvId ? ' active' : '';
-        return `
-          <button type="button" class="list-item${activeClass}" data-open-conv="${escapeHtml(conv.id)}">
-            ${buildAvatarHtml(otherProf, 'avatar-md', isGroup ? conv : null)}
-            <span class="list-item-main">
-              <span class="list-item-top">
-                <span class="list-item-title">${escapeHtml(title)}</span>
-                <span class="list-item-time tabular-nums">${escapeHtml(formatTimeShort(conv.lastMessageAt))}</span>
-              </span>
-              <span class="list-item-sub">${escapeHtml(blockedTag + preview)}</span>
-            </span>
-          </button>`;
-      })
-      .join('');
-    return;
-  }
-
-  if (state.activeTab === 'friends') {
-    if (state.friendsSubfilter === 'blocked') {
-      const blockedIds = [...state.blocks].filter((id) => {
-        if (!q) return true;
-        const p = state.profiles.get(id);
-        return (p?.displayName || '').toLowerCase().includes(q) || (p?.handle || '').toLowerCase().includes(q);
-      });
-      if (blockedIds.length === 0) {
-        list.innerHTML = `
-          <div class="sidebar-empty">
-            <strong>No blocked users</strong>
-            Anyone you block will appear here so you can unblock them anytime.
-          </div>`;
-        return;
-      }
-      list.innerHTML = blockedIds
-        .map((uid) => {
-          const p = state.profiles.get(uid);
-          return `
-            <div class="person-card">
-              <div class="person-card-top">
-                ${buildAvatarHtml(p, 'avatar-md')}
-                <div class="list-item-main">
-                  <div class="list-item-title">${escapeHtml(p?.displayName || 'User')}</div>
-                  <div class="list-item-sub">@${escapeHtml(p?.handle || 'user')}</div>
-                </div>
-                <button type="button" class="btn btn-secondary btn-sm" data-unblock-uid="${escapeHtml(uid)}">Unblock</button>
-              </div>
-            </div>`;
-        })
-        .join('');
-      return;
-    }
-
-    const friends = [...state.friendIds]
-      .filter((uid) => {
-        if (!q) return true;
-        const p = state.profiles.get(uid);
-        const nick = (state.nicknames.get(uid) || '').toLowerCase();
-        return (
-          nick.includes(q) ||
-          (p?.displayName || '').toLowerCase().includes(q) ||
-          (p?.handle || '').toLowerCase().includes(q)
-        );
-      })
-      .sort((a, b) => getDisplayName(a).localeCompare(getDisplayName(b)));
-
-    if (friends.length === 0) {
-      list.innerHTML = `
-        <div class="sidebar-empty">
-          <strong>No friends yet</strong>
-          Open the Discover tab to send friend requests and start chatting.
-        </div>`;
-      return;
-    }
-
-    list.innerHTML = friends
-      .map((uid) => {
-        const p = state.profiles.get(uid);
-        const nick = state.nicknames.get(uid);
-        const isBlocked = state.blocks.has(uid);
-        const subtitle = nick
-          ? `${p?.displayName || 'User'} · @${p?.handle || 'user'}`
-          : [p?.statusEmoji, p?.statusText].filter(Boolean).join(' ') || `@${p?.handle || 'user'}`;
-        return `
-          <div class="person-card">
-            <div class="person-card-top">
-              ${buildAvatarHtml(p, 'avatar-md')}
-              <div class="list-item-main">
-                <div class="list-item-title">${escapeHtml(nick || p?.displayName || 'User')}</div>
-                <div class="list-item-sub">${escapeHtml(isBlocked ? 'Blocked' : subtitle)}</div>
-              </div>
-            </div>
-            <div class="person-card-actions">
-              <button type="button" class="btn btn-primary btn-sm" data-start-dm="${escapeHtml(uid)}">Message</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-nick-uid="${escapeHtml(uid)}">Nickname</button>
-              ${
-                isBlocked
-                  ? `<button type="button" class="btn btn-ghost btn-sm" data-unblock-uid="${escapeHtml(uid)}">Unblock</button>`
-                  : `<button type="button" class="btn btn-ghost btn-sm" data-block-uid="${escapeHtml(uid)}">Block</button>`
-              }
-              <button type="button" class="btn btn-ghost btn-sm" data-unfriend-uid="${escapeHtml(uid)}">Remove</button>
-            </div>
-          </div>`;
-      })
-      .join('');
-    return;
-  }
-
-  if (state.activeTab === 'requests') {
-    const incoming = [...state.incomingRequests.values()].filter((r) => r.status === 'pending');
-    const outgoing = [...state.outgoingRequests.values()].filter((r) => r.status === 'pending');
-
-    if (incoming.length === 0 && outgoing.length === 0) {
-      list.innerHTML = `
-        <div class="sidebar-empty">
-          <strong>No pending requests</strong>
-          Incoming and sent friend requests will appear right here.
-        </div>`;
-      return;
-    }
-
-    let html = '';
-    if (incoming.length > 0) {
-      html += `<div class="list-section-label">Incoming · ${incoming.length}</div>`;
-      html += incoming
-        .map((req) => {
-          const p = state.profiles.get(req.fromUid);
-          return `
-            <div class="person-card">
-              <div class="person-card-top">
-                ${buildAvatarHtml(p, 'avatar-md')}
-                <div class="list-item-main">
-                  <div class="list-item-title">${escapeHtml(p?.displayName || 'User')}</div>
-                  <div class="list-item-sub">@${escapeHtml(p?.handle || 'user')}</div>
-                </div>
-              </div>
-              <div class="person-card-actions">
-                <button type="button" class="btn btn-primary btn-sm" data-accept-req="${escapeHtml(req.id)}">Accept</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-decline-req="${escapeHtml(req.id)}">Decline</button>
-              </div>
-            </div>`;
-        })
-        .join('');
-    }
-    if (outgoing.length > 0) {
-      html += `<div class="list-section-label">Sent · ${outgoing.length}</div>`;
-      html += outgoing
-        .map((req) => {
-          const p = state.profiles.get(req.toUid);
-          return `
-            <div class="person-card">
-              <div class="person-card-top">
-                ${buildAvatarHtml(p, 'avatar-md')}
-                <div class="list-item-main">
-                  <div class="list-item-title">${escapeHtml(p?.displayName || 'User')}</div>
-                  <div class="list-item-sub">Pending · @${escapeHtml(p?.handle || 'user')}</div>
-                </div>
-                <button type="button" class="btn btn-ghost btn-sm" data-cancel-req="${escapeHtml(req.id)}">Cancel</button>
-              </div>
-            </div>`;
-        })
-        .join('');
-    }
-    list.innerHTML = html;
-    return;
-  }
-
-  // Discover tab
-  const others = [...state.profiles.values()]
-    .filter((p) => p.userId !== state.user.uid)
-    .filter((p) => {
-      if (!q) return true;
-      return (
-        (p.displayName || '').toLowerCase().includes(q) ||
-        (p.handle || '').toLowerCase().includes(q) ||
-        (p.bio || '').toLowerCase().includes(q)
-      );
-    })
-    .sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
-
-  if (others.length === 0) {
-    list.innerHTML = `
-      <div class="sidebar-empty">
-        <strong>No people found</strong>
-        Invite a friend to sign in to Kotha, then send them a friend request here.
-      </div>`;
-    return;
-  }
-
-  list.innerHTML = others
-    .map((p) => {
-      const uid = p.userId;
-      const isFriend = state.friendIds.has(uid);
-      const isBlocked = state.blocks.has(uid);
-      const outReq = state.outgoingRequests.get(`${state.user.uid}_${uid}`);
-      const inReq = state.incomingRequests.get(`${uid}_${state.user.uid}`);
-
-      let actionBtn = `<button type="button" class="btn btn-primary btn-sm" data-send-req="${escapeHtml(uid)}">Add Friend</button>`;
-      if (isBlocked) {
-        actionBtn = `<button type="button" class="btn btn-secondary btn-sm" data-unblock-uid="${escapeHtml(uid)}">Unblock</button>`;
-      } else if (isFriend) {
-        actionBtn = `<button type="button" class="btn btn-secondary btn-sm" data-start-dm="${escapeHtml(uid)}">Message</button>`;
-      } else if (inReq && inReq.status === 'pending') {
-        actionBtn = `<button type="button" class="btn btn-primary btn-sm" data-accept-req="${escapeHtml(inReq.id)}">Accept</button>`;
-      } else if (outReq && outReq.status === 'pending') {
-        actionBtn = `<button type="button" class="btn btn-ghost btn-sm" data-cancel-req="${escapeHtml(outReq.id)}">Requested</button>`;
-      }
-
-      const bioLine = p.bio || [p.statusEmoji, p.statusText].filter(Boolean).join(' ') || `@${p.handle}`;
-      return `
-        <div class="person-card">
-          <div class="person-card-top">
-            ${buildAvatarHtml(p, 'avatar-md')}
-            <div class="list-item-main">
-              <div class="list-item-title">${escapeHtml(p.displayName)}</div>
-              <div class="list-item-sub">@${escapeHtml(p.handle)} · ${escapeHtml(bioLine)}</div>
-            </div>
-          </div>
-          <div class="person-card-actions">
-            ${actionBtn}
-            ${
-              !isBlocked
-                ? `<button type="button" class="btn btn-ghost btn-sm" data-block-uid="${escapeHtml(uid)}">Block</button>`
-                : ''
-            }
-          </div>
-        </div>`;
-    })
-    .join('');
-}
-
-/* ─── Friend Requests, Friendships & Blocking Actions ───────────────── */
-async function sendFriendRequest(targetUid) {
-  if (!state.user || targetUid === state.user.uid) return;
-  const reqId = `${state.user.uid}_${targetUid}`;
-  const ref = doc(db, 'friendRequests', reqId);
-  const existing = state.outgoingRequests.get(reqId);
-
-  try {
-    if (existing && existing.status === 'declined') {
-      await updateDoc(ref, { status: 'pending', updatedAt: serverTimestamp() });
-    } else {
-      await setDoc(ref, {
-        fromUid: state.user.uid,
-        toUid: targetUid,
-        status: 'pending',
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-    showToast('Friend request sent');
-  } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, `friendRequests/${reqId}`);
-  }
-}
-
-async function acceptFriendRequest(reqId) {
-  const req = state.incomingRequests.get(reqId);
-  if (!req || !state.user) return;
-  const [userA, userB] = sortedPair(req.fromUid, req.toUid);
-  const friendshipId = `${userA}_${userB}`;
-
-  const batch = writeBatch(db);
-  batch.update(doc(db, 'friendRequests', reqId), {
-    status: 'accepted',
-    updatedAt: serverTimestamp(),
-  });
-  batch.set(doc(db, 'friendships', friendshipId), {
-    userA,
-    userB,
-    memberIds: [userA, userB],
-    createdAt: serverTimestamp(),
-  });
-  try {
-    await batch.commit();
-    showToast(`You are now friends with ${getRealName(req.fromUid)}`);
-  } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, `friendships/${friendshipId}`);
-  }
-}
-
-async function declineFriendRequest(reqId) {
-  try {
-    await updateDoc(doc(db, 'friendRequests', reqId), {
-      status: 'declined',
-      updatedAt: serverTimestamp(),
-    });
-    showToast('Friend request declined');
-  } catch (err) {
-    handleFirestoreError(err, OperationType.UPDATE, `friendRequests/${reqId}`);
-  }
-}
-
-async function cancelFriendRequest(reqId) {
-  try {
-    await deleteDoc(doc(db, 'friendRequests', reqId));
-    showToast('Request canceled');
-  } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `friendRequests/${reqId}`);
-  }
-}
-
-async function removeFriend(targetUid) {
-  const [userA, userB] = sortedPair(state.user.uid, targetUid);
-  const friendshipId = `${userA}_${userB}`;
-  const reqAB = state.outgoingRequests.get(`${state.user.uid}_${targetUid}`);
-  const reqBA = state.incomingRequests.get(`${targetUid}_${state.user.uid}`);
-
-  const batch = writeBatch(db);
-  batch.delete(doc(db, 'friendships', friendshipId));
-  if (reqAB) batch.delete(doc(db, 'friendRequests', reqAB.id));
-  if (reqBA) batch.delete(doc(db, 'friendRequests', reqBA.id));
-
-  try {
-    await batch.commit();
-    showToast('Friend removed');
-  } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `friendships/${friendshipId}`);
-  }
-}
-
-async function blockUser(targetUid) {
-  if (!state.user || targetUid === state.user.uid) return;
-  try {
-    await setDoc(doc(db, 'users', state.user.uid, 'blocks', targetUid), {
-      ownerId: state.user.uid,
-      targetId: targetUid,
-      blockedAt: serverTimestamp(),
-    });
-    showToast(`${getRealName(targetUid)} has been blocked`);
-  } catch (err) {
-    handleFirestoreError(err, OperationType.CREATE, `users/${state.user.uid}/blocks/${targetUid}`);
-  }
-}
-
-async function unblockUser(targetUid) {
-  if (!state.user) return;
-  try {
-    await deleteDoc(doc(db, 'users', state.user.uid, 'blocks', targetUid));
-    showToast(`${getRealName(targetUid)} unblocked`);
-  } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `users/${state.user.uid}/blocks/${targetUid}`);
-  }
-}
-
-/* ─── Direct Messages & Group Creation ───────────────────────────────── */
-async function openOrCreateDM(targetUid) {
-  if (!state.user || targetUid === state.user.uid) return;
-  const convId = dmConvId(state.user.uid, targetUid);
-
-  if (state.conversations.has(convId)) {
-    openConversation(convId);
-    return;
-  }
-
-  // Check if blocked either way before creating DM
-  if (state.blocks.has(targetUid)) {
-    showToast('Unblock this user first to start a conversation.', true);
-    return;
-  }
-  try {
-    const peerBlockSnap = await getDoc(doc(db, 'users', targetUid, 'blocks', state.user.uid));
-    if (peerBlockSnap.exists()) {
-      showToast('You cannot message this user right now.', true);
-      return;
-    }
-  } catch {
-    // Ignore if unavailable
-  }
-
-  const batch = writeBatch(db);
-  const now = serverTimestamp();
-  const [uA, uB] = sortedPair(state.user.uid, targetUid);
-
-  batch.set(doc(db, 'conversations', convId), {
-    type: 'dm',
-    title: '',
-    description: '',
-    iconEmoji: '',
-    accentColor: state.profiles.get(targetUid)?.accentColor || ACCENT_COLORS[0],
-    createdBy: state.user.uid,
-    adminIds: [state.user.uid, targetUid],
-    memberIds: [uA, uB],
-    lastMessageText: '',
-    lastMessageSenderId: '',
-    lastMessageAt: now,
-    createdAt: now,
-    updatedAt: now,
-  });
-
-  batch.set(doc(db, 'conversations', convId, 'members', state.user.uid), {
-    userId: state.user.uid,
-    role: 'admin',
-    groupNickname: '',
-    joinedAt: now,
-    updatedAt: now,
-  });
-
-  batch.set(doc(db, 'conversations', convId, 'members', targetUid), {
-    userId: targetUid,
-    role: 'admin',
-    groupNickname: '',
-    joinedAt: now,
-    updatedAt: now,
-  });
-
-  try {
-    await batch.commit();
-    openConversation(convId);
-  } catch (err) {
-    handleFirestoreError(err, OperationType.CREATE, `conversations/${convId}`);
-  }
-}
-
-function openCreateGroupModal() {
-  $('group-form').reset();
-  $('group-emoji').value = '💬';
-  $('group-error').classList.add('hidden');
-  state.groupAccentDraft = ACCENT_COLORS[0];
-  renderSwatches('group-accent-swatches', state.groupAccentDraft, (color) => {
-    state.groupAccentDraft = color;
-  });
-
-  const picker = $('group-friends-picker');
-  const friends = [...state.friendIds].filter((id) => !state.blocks.has(id));
-  if (friends.length === 0) {
-    picker.innerHTML = `<div class="sidebar-empty" style="padding:14px">You can create a group now and add friends later.</div>`;
-  } else {
-    picker.innerHTML = friends
-      .map((uid) => {
-        const p = state.profiles.get(uid);
-        return `
-          <label class="check-row">
-            <input type="checkbox" value="${escapeHtml(uid)}" />
-            ${buildAvatarHtml(p, 'avatar-xs')}
-            <span>${escapeHtml(getDisplayName(uid))} <small style="color:var(--text-muted)">@${escapeHtml(p?.handle || 'user')}</small></span>
-          </label>`;
-      })
-      .join('');
-  }
-  openModal('group-modal');
-}
-
-async function handleCreateGroup(e) {
-  e.preventDefault();
-  const title = $('group-name').value.trim().slice(0, 60);
-  const description = $('group-desc').value.trim().slice(0, 220);
-  const iconEmoji = $('group-emoji').value.trim().slice(0, 12) || '💬';
-  const errEl = $('group-error');
-  errEl.classList.add('hidden');
-
-  if (!title) {
-    errEl.textContent = 'Please enter a group name.';
-    errEl.classList.remove('hidden');
-    return;
-  }
-
-  const selectedIds = [...$('group-friends-picker').querySelectorAll('input[type="checkbox"]:checked')].map(
-    (cb) => cb.value,
-  );
-  const memberIds = [...new Set([state.user.uid, ...selectedIds])].slice(0, 50);
-
-  const convRef = doc(collection(db, 'conversations'));
-  const convId = convRef.id;
-  const now = serverTimestamp();
-  const batch = writeBatch(db);
-
-  batch.set(convRef, {
-    type: 'group',
-    title,
-    description,
-    iconEmoji,
-    accentColor: state.groupAccentDraft,
-    createdBy: state.user.uid,
-    adminIds: [state.user.uid],
-    memberIds,
-    lastMessageText: `${state.myProfile?.displayName || 'Someone'} created the group`,
-    lastMessageSenderId: state.user.uid,
-    lastMessageAt: now,
-    createdAt: now,
-    updatedAt: now,
-  });
-
-  memberIds.forEach((uid) => {
-    batch.set(doc(db, 'conversations', convId, 'members', uid), {
-      userId: uid,
-      role: uid === state.user.uid ? 'admin' : 'member',
-      groupNickname: '',
-      joinedAt: now,
-      updatedAt: now,
-    });
-  });
-
-  try {
-    await batch.commit();
-    closeModal('group-modal');
-    showToast(`Group "${title}" created`);
-    openConversation(convId);
-  } catch (err) {
-    errEl.textContent = 'Could not create group. Please try again.';
-    errEl.classList.remove('hidden');
-    handleFirestoreError(err, OperationType.CREATE, `conversations/${convId}`);
-  }
-}
-
-/* ─── Active Conversation View ──────────────────────────────────────── */
-function closeActiveConversation() {
-  clearConversationSubscriptions();
-  state.activeConvId = null;
-  state.activeMembers.clear();
-  state.activeMessages = [];
-  state.replyTo = null;
-  state.blockedByActivePeer = false;
-  state.drawerOpen = false;
-
-  $('chat-active-view').classList.add('hidden');
-  $('chat-empty-state').classList.remove('hidden');
-  $('info-drawer').classList.add('hidden');
-  $('app-shell').classList.remove('drawer-open', 'mobile-chat-open');
-  renderSidebar();
-}
-
-async function openConversation(convId) {
-  if (!convId || !state.conversations.has(convId)) return;
-  clearConversationSubscriptions();
-  state.activeConvId = convId;
-  state.activeMembers.clear();
-  state.activeMessages = [];
-  state.replyTo = null;
-  state.blockedByActivePeer = false;
-
-  $('reply-bar').classList.add('hidden');
-  $('emoji-picker').classList.add('hidden');
-  $('chat-empty-state').classList.add('hidden');
-  $('chat-active-view').classList.remove('hidden');
-  $('app-shell').classList.add('mobile-chat-open');
-
-  // Switch tab to Chats so highlight stays intuitive
-  if (state.activeTab !== 'chats') {
-    setActiveTab('chats');
-  } else {
-    renderSidebar();
-  }
-
-  renderChatHeader();
-  updateBlockedBanner();
-  $('messages-container').innerHTML = `<div class="messages-empty">Loading messages…</div>`;
-
-  // Listen to members subcollection
-  const unsubMembers = onSnapshot(
-    query(collection(db, 'conversations', convId, 'members'), limit(50)),
-    (snap) => {
-      state.activeMembers.clear();
-      snap.forEach((d) => state.activeMembers.set(d.id, d.data()));
-      renderChatHeader();
-      renderMessages();
-      if (state.drawerOpen) renderDrawer();
-    },
-    (err) => handleFirestoreError(err, OperationType.LIST, `conversations/${convId}/members`),
-  );
-  state.convUnsubs.push(unsubMembers);
-
-  // Listen to messages (bounded last 100)
-  const unsubMessages = onSnapshot(
-    query(
-      collection(db, 'conversations', convId, 'messages'),
-      orderBy('createdAt', 'asc'),
-      limitToLast(100),
-    ),
-    (snap) => {
-      state.activeMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      renderMessages();
-    },
-    (err) => handleFirestoreError(err, OperationType.LIST, `conversations/${convId}/messages`),
-  );
-  state.convUnsubs.push(unsubMessages);
-
-  // Check if peer blocked me in DM
-  const conv = state.conversations.get(convId);
-  if (conv?.type === 'dm') {
-    const otherId = getOtherMemberId(conv);
-    if (otherId) {
-      const unsubPeerBlock = onSnapshot(
-        doc(db, 'users', otherId, 'blocks', state.user.uid),
-        (snap) => {
-          state.blockedByActivePeer = snap.exists();
-          updateBlockedBanner();
-        },
-        () => {
-          // Silently ignore if peer block doc unreadable
-        },
-      );
-      state.convUnsubs.push(unsubPeerBlock);
-    }
-  }
-
-  if (state.drawerOpen) renderDrawer();
-  $('message-input')?.focus();
-}
-
-function renderChatHeader() {
-  const conv = state.conversations.get(state.activeConvId);
-  if (!conv) return;
-  const isGroup = conv.type === 'group';
-  const avatarEl = $('chat-header-avatar');
-
-  if (isGroup) {
-    avatarEl.innerHTML = escapeHtml(conv.iconEmoji || '💬');
-    avatarEl.style.backgroundColor = conv.accentColor || '#0f766e';
-    $('chat-header-name').textContent = conv.title || 'Group';
-    $('chat-header-subtitle').textContent = `${conv.memberIds.length} member${conv.memberIds.length === 1 ? '' : 's'}${
-      conv.description ? ` · ${conv.description}` : ''
-    }`;
-    $('header-nickname-btn').classList.add('hidden');
-  } else {
-    const otherId = getOtherMemberId(conv);
-    const prof = state.profiles.get(otherId);
-    const nick = state.nicknames.get(otherId);
-    renderAvatarInto(avatarEl, prof);
-    $('chat-header-name').textContent = nick || prof?.displayName || 'User';
-    if (nick) {
-      $('chat-header-subtitle').textContent = `${prof?.displayName || 'User'} · @${prof?.handle || 'user'}`;
-    } else {
-      const mood = [prof?.statusEmoji, prof?.statusText].filter(Boolean).join(' ');
-      $('chat-header-subtitle').textContent = mood || `@${prof?.handle || 'user'}`;
-    }
-    $('header-nickname-btn').classList.remove('hidden');
-  }
-}
-
-function updateBlockedBanner() {
-  const conv = state.conversations.get(state.activeConvId);
-  if (!conv || conv.type !== 'dm') {
-    $('blocked-banner').classList.add('hidden');
-    $('composer-area').classList.remove('hidden');
-    return;
-  }
-  const otherId = getOtherMemberId(conv);
-  const iBlocked = state.blocks.has(otherId);
-  const peerBlocked = state.blockedByActivePeer;
-
-  if (iBlocked) {
-    $('blocked-banner').classList.remove('hidden');
-    $('blocked-banner-text').textContent = `You blocked ${getRealName(otherId)}. Unblock to continue chatting.`;
-    $('blocked-unblock-btn').classList.remove('hidden');
-    $('blocked-unblock-btn').dataset.unblockUid = otherId;
-    $('composer-area').classList.add('hidden');
-  } else if (peerBlocked) {
-    $('blocked-banner').classList.remove('hidden');
-    $('blocked-banner-text').textContent = 'You can no longer send messages in this conversation.';
-    $('blocked-unblock-btn').classList.add('hidden');
-    $('composer-area').classList.add('hidden');
-  } else {
-    $('blocked-banner').classList.add('hidden');
-    $('composer-area').classList.remove('hidden');
-  }
-}
-
-function renderMessages() {
-  const container = $('messages-container');
-  const conv = state.conversations.get(state.activeConvId);
-  if (!container || !conv) return;
-
-  if (state.activeMessages.length === 0) {
-    container.innerHTML = `<div class="messages-empty">No messages yet. Send the first message or pick an emoji!</div>`;
-    return;
-  }
-
-  const nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 140;
-  let lastDateKey = '';
-  const isGroup = conv.type === 'group';
-
-  const html = state.activeMessages
-    .map((msg) => {
-      const own = msg.senderId === state.user.uid;
-      const dateLabel = formatDateHeading(msg.createdAt);
-      let divider = '';
-      if (dateLabel !== lastDateKey) {
-        lastDateKey = dateLabel;
-        divider = `<div class="date-divider"><span>${escapeHtml(dateLabel)}</span></div>`;
-      }
-
-      const senderProf = state.profiles.get(msg.senderId);
-      const senderName = getDisplayName(msg.senderId, conv.id);
-
-      const replyHtml =
-        msg.replyToId && !msg.deleted
-          ? `<div class="msg-reply-quote">
-              <strong>${escapeHtml(getDisplayName(msg.replyToSenderId, conv.id))}</strong>
-              <span>${escapeHtml(msg.replyToText || 'Message')}</span>
-            </div>`
-          : '';
-
-      const reactionEntries = Object.entries(msg.reactions || {}).filter(
-        ([, uids]) => Array.isArray(uids) && uids.length > 0,
-      );
-      const reactionsHtml =
-        reactionEntries.length > 0
-          ? `<div class="msg-reactions">
-              ${reactionEntries
-                .map(([emoji, uids]) => {
-                  const mine = uids.includes(state.user.uid);
-                  return `<button type="button" class="reaction-chip${mine ? ' mine' : ''} tabular-nums" data-toggle-react="${escapeHtml(msg.id)}" data-emoji="${escapeHtml(emoji)}">
-                    <span>${escapeHtml(emoji)}</span>
-                    <span>${uids.length}</span>
-                  </button>`;
-                })
-                .join('')}
-            </div>`
-          : '';
-
-      const actionsHtml = msg.deleted
-        ? ''
-        : `<div class="msg-actions">
-            <button type="button" class="msg-action-btn" title="React" data-open-react="${escapeHtml(msg.id)}">😊</button>
-            <button type="button" class="msg-action-btn" title="Reply" data-reply-msg="${escapeHtml(msg.id)}">↩</button>
-            ${
-              own
-                ? `<button type="button" class="msg-action-btn" title="Delete" data-delete-msg="${escapeHtml(msg.id)}">🗑</button>`
-                : ''
-            }
-          </div>`;
-
-      const bubbleStyle =
-        own && !msg.deleted && conv.accentColor
-          ? `style="background:${escapeHtml(conv.accentColor)}"`
-          : '';
-
-      return `
-        ${divider}
-        <div class="msg-row ${own ? 'own' : 'other'}" data-msg-id="${escapeHtml(msg.id)}">
-          ${!own ? buildAvatarHtml(senderProf, 'avatar-xs') : ''}
-          <div class="msg-col">
-            ${!own && isGroup ? `<span class="msg-sender">${escapeHtml(senderName)}</span>` : ''}
-            <div class="msg-bubble-wrap">
-              <div class="msg-bubble${msg.deleted ? ' deleted' : ''}" ${bubbleStyle}>
-                ${replyHtml}
-                <span>${escapeHtml(msg.deleted ? 'Message deleted' : msg.text)}</span>
-              </div>
-              ${actionsHtml}
-            </div>
-            ${reactionsHtml}
-            <span class="msg-meta tabular-nums">${escapeHtml(formatMessageTime(msg.createdAt))}</span>
-          </div>
-        </div>`;
-    })
-    .join('');
-
-  container.innerHTML = html;
-  if (nearBottom || state.activeMessages.length <= 15) {
-    container.scrollTop = container.scrollHeight;
-  }
-}
-
-/* ─── Send, Reply, React, Delete Message ────────────────────────────── */
-async function handleSendMessage(e) {
-  e.preventDefault();
-  const input = $('message-input');
-  const text = input.value.trim().slice(0, 1500);
-  const convId = state.activeConvId;
-  if (!text || !convId || !state.user) return;
-
-  const conv = state.conversations.get(convId);
-  if (!conv) return;
-  if (conv.type === 'dm') {
-    const otherId = getOtherMemberId(conv);
-    if (state.blocks.has(otherId) || state.blockedByActivePeer) {
-      showToast('Messaging is blocked for this conversation.', true);
-      return;
-    }
-  }
-
-  const reply = state.replyTo;
-  input.value = '';
-  input.style.height = 'auto';
-  state.replyTo = null;
-  $('reply-bar').classList.add('hidden');
-  $('emoji-picker').classList.add('hidden');
-
-  const msgRef = doc(collection(db, 'conversations', convId, 'messages'));
-  const now = serverTimestamp();
-  const batch = writeBatch(db);
-
-  batch.set(msgRef, {
-    senderId: state.user.uid,
-    text,
-    replyToId: reply?.id || '',
-    replyToText: (reply?.text || '').slice(0, 160),
-    replyToSenderId: reply?.senderId || '',
-    reactions: {},
-    deleted: false,
-    createdAt: now,
-    updatedAt: now,
-  });
-
-  batch.update(doc(db, 'conversations', convId), {
-    lastMessageText: text.slice(0, 160),
-    lastMessageSenderId: state.user.uid,
-    lastMessageAt: now,
-    updatedAt: now,
-  });
-
-  try {
-    await batch.commit();
-    const container = $('messages-container');
-    container.scrollTop = container.scrollHeight;
-  } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, `conversations/${convId}/messages`);
-    showToast('Could not send message. Please check block status or try again.', true);
-  }
-}
-
-async function toggleReaction(msgId, emoji) {
-  const convId = state.activeConvId;
-  if (!convId || !state.user) return;
-  const msg = state.activeMessages.find((m) => m.id === msgId);
-  if (!msg || msg.deleted) return;
-
-  const reactions = {};
-  Object.entries(msg.reactions || {}).forEach(([k, v]) => {
-    if (Array.isArray(v)) reactions[k] = [...v];
-  });
-
-  const list = reactions[emoji] || [];
-  const idx = list.indexOf(state.user.uid);
-  if (idx >= 0) {
-    list.splice(idx, 1);
-    if (list.length === 0) delete reactions[emoji];
-    else reactions[emoji] = list;
-  } else {
-    if (!reactions[emoji] && Object.keys(reactions).length >= 12) {
-      showToast('Maximum emoji reaction types reached.', true);
-      return;
-    }
-    reactions[emoji] = [...list, state.user.uid].slice(0, 50);
-  }
-
-  try {
-    await updateDoc(doc(db, 'conversations', convId, 'messages', msgId), {
-      reactions,
-      updatedAt: serverTimestamp(),
-    });
-  } catch (err) {
-    handleFirestoreError(err, OperationType.UPDATE, `conversations/${convId}/messages/${msgId}`);
-  }
-}
-
-async function deleteMessage(msgId) {
-  const convId = state.activeConvId;
-  if (!convId) return;
-  try {
-    await updateDoc(doc(db, 'conversations', convId, 'messages', msgId), {
-      text: 'Message deleted',
-      deleted: true,
-      updatedAt: serverTimestamp(),
-    });
-  } catch (err) {
-    handleFirestoreError(err, OperationType.UPDATE, `conversations/${convId}/messages/${msgId}`);
-  }
-}
-
-function showQuickReactPopover(msgId, anchorBtn) {
-  document.querySelectorAll('.quick-react-popover').forEach((el) => el.remove());
-  const row = anchorBtn.closest('.msg-row');
-  if (!row) return;
-  const pop = document.createElement('div');
-  pop.className = 'quick-react-popover';
-  pop.innerHTML = QUICK_REACTIONS.map(
-    (emoji) =>
-      `<button type="button" class="quick-react-btn" data-toggle-react="${escapeHtml(msgId)}" data-emoji="${escapeHtml(emoji)}">${emoji}</button>`,
-  ).join('');
-  row.appendChild(pop);
-  const closePop = (ev) => {
-    if (!pop.contains(ev.target) && ev.target !== anchorBtn) {
-      pop.remove();
-      document.removeEventListener('click', closePop);
-    }
-  };
-  setTimeout(() => document.addEventListener('click', closePop), 0);
-}
-
-/* ─── Info Drawer (Friend Details / Group Settings) ─────────────────── */
-function toggleDrawer(forceOpen) {
-  const open = typeof forceOpen === 'boolean' ? forceOpen : !state.drawerOpen;
-  state.drawerOpen = open;
-  $('info-drawer').classList.toggle('hidden', !open);
-  $('app-shell').classList.toggle('drawer-open', open);
-  if (open) renderDrawer();
-}
-
-function renderDrawer() {
-  const conv = state.conversations.get(state.activeConvId);
-  const body = $('drawer-body');
-  if (!conv || !body) return;
-
-  if (conv.type === 'dm') {
-    const otherId = getOtherMemberId(conv);
-    const p = state.profiles.get(otherId);
-    const nick = state.nicknames.get(otherId);
-    const isBlocked = state.blocks.has(otherId);
-    const isFriend = state.friendIds.has(otherId);
-
-    $('drawer-title').textContent = 'Contact Info';
-    body.innerHTML = `
-      <div class="drawer-hero">
-        ${buildAvatarHtml(p, 'avatar-lg')}
-        <h4>${escapeHtml(nick || p?.displayName || 'User')}</h4>
-        <div class="drawer-meta">${escapeHtml(nick ? `${p?.displayName || 'User'} · ` : '')}@${escapeHtml(p?.handle || 'user')}</div>
-        ${p?.statusText || p?.statusEmoji ? `<div class="drawer-meta">${escapeHtml([p?.statusEmoji, p?.statusText].filter(Boolean).join(' '))}</div>` : ''}
-        ${p?.bio ? `<p class="drawer-bio">${escapeHtml(p.bio)}</p>` : ''}
-      </div>
-
-      <div class="drawer-section">
-        <h5>Nickname</h5>
-        <button type="button" class="btn btn-secondary btn-sm" data-nick-uid="${escapeHtml(otherId)}">
-          ${nick ? `Edit "${escapeHtml(nick)}"` : 'Set personal nickname'}
-        </button>
-      </div>
-
-      <div class="drawer-actions">
-        ${
-          isBlocked
-            ? `<button type="button" class="btn btn-secondary" data-unblock-uid="${escapeHtml(otherId)}">Unblock user</button>`
-            : `<button type="button" class="btn btn-danger-soft" data-block-uid="${escapeHtml(otherId)}">Block user</button>`
-        }
-        ${
-          isFriend
-            ? `<button type="button" class="btn btn-ghost" data-unfriend-uid="${escapeHtml(otherId)}">Remove friend</button>`
-            : ''
-        }
-      </div>`;
-    return;
-  }
-
-  // Group info
-  const isAdmin = conv.adminIds?.includes(state.user.uid);
-  const addableFriends = [...state.friendIds].filter(
-    (uid) => !conv.memberIds.includes(uid) && !state.blocks.has(uid),
-  );
-
-  $('drawer-title').textContent = 'Group Info';
-  body.innerHTML = `
-    <div class="drawer-hero">
-      ${buildAvatarHtml(null, 'avatar-lg', conv)}
-      <h4>${escapeHtml(conv.title)}</h4>
-      <div class="drawer-meta">${conv.memberIds.length} member${conv.memberIds.length === 1 ? '' : 's'}</div>
-      ${conv.description ? `<p class="drawer-bio">${escapeHtml(conv.description)}</p>` : ''}
-    </div>
-
-    ${
-      isAdmin
-        ? `
-      <form id="edit-group-form" class="drawer-section">
-        <h5>Edit Group</h5>
-        <div class="field-group">
-          <label for="edit-group-title">Name</label>
-          <input id="edit-group-title" type="text" maxlength="60" value="${escapeHtml(conv.title)}" required />
-        </div>
-        <div class="field-group">
-          <label for="edit-group-desc">Description</label>
-          <input id="edit-group-desc" type="text" maxlength="220" value="${escapeHtml(conv.description || '')}" />
-        </div>
-        <button type="submit" class="btn btn-secondary btn-sm">Save changes</button>
-      </form>`
-        : ''
-    }
-
-    <div class="drawer-section">
-      <h5>Members & Nicknames</h5>
-      ${conv.memberIds
-        .map((uid) => {
-          const p = state.profiles.get(uid);
-          const m = state.activeMembers.get(uid);
-          const gNick = m?.groupNickname || '';
-          const role = conv.adminIds?.includes(uid) ? 'Admin' : 'Member';
-          return `
-            <div class="member-row">
-              <div class="member-info">
-                ${buildAvatarHtml(p, 'avatar-xs')}
-                <div class="member-text">
-                  <strong>${escapeHtml(gNick || p?.displayName || 'User')}${uid === state.user.uid ? ' (You)' : ''}</strong>
-                  <span>${escapeHtml(role)}${gNick ? ` · ${escapeHtml(p?.displayName || 'User')}` : ''}</span>
-                </div>
-              </div>
-              <div class="list-item-actions">
-                <button type="button" class="btn btn-ghost btn-sm" data-group-nick-uid="${escapeHtml(uid)}">Nick</button>
-                ${
-                  isAdmin && uid !== state.user.uid
-                    ? `<button type="button" class="btn btn-ghost btn-sm" data-remove-member="${escapeHtml(uid)}" title="Remove member">×</button>`
-                    : ''
-                }
-              </div>
-            </div>`;
-        })
-        .join('')}
-    </div>
-
-    ${
-      isAdmin && addableFriends.length > 0
-        ? `
-      <div class="drawer-section">
-        <h5>Add Friends to Group</h5>
-        ${addableFriends
-          .map((uid) => {
-            const p = state.profiles.get(uid);
-            return `
-              <div class="member-row">
-                <div class="member-info">
-                  ${buildAvatarHtml(p, 'avatar-xs')}
-                  <div class="member-text">
-                    <strong>${escapeHtml(getDisplayName(uid))}</strong>
-                    <span>@${escapeHtml(p?.handle || 'user')}</span>
-                  </div>
-                </div>
-                <button type="button" class="btn btn-secondary btn-sm" data-add-member="${escapeHtml(uid)}">Add</button>
-              </div>`;
-          })
-          .join('')}
-      </div>`
-        : ''
-    }
-
-    <div class="drawer-actions">
-      <button type="button" class="btn btn-danger-soft" id="leave-group-btn">Leave group</button>
-    </div>`;
-
-  const editForm = $('edit-group-form');
-  if (editForm) {
-    editForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const newTitle = $('edit-group-title').value.trim().slice(0, 60);
-      const newDesc = $('edit-group-desc').value.trim().slice(0, 220);
-      if (!newTitle) return;
-      try {
-        await updateDoc(doc(db, 'conversations', conv.id), {
-          title: newTitle,
-          description: newDesc,
-          updatedAt: serverTimestamp(),
-        });
-        showToast('Group updated');
-      } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, `conversations/${conv.id}`);
-      }
-    });
-  }
-
-  $('leave-group-btn')?.addEventListener('click', () => {
-    openConfirm('Leave group', `Are you sure you want to leave "${conv.title}"?`, 'Leave', async () => {
-      const remainingMembers = conv.memberIds.filter((id) => id !== state.user.uid);
-      if (remainingMembers.length === 0) {
-        try {
-          await deleteDoc(doc(db, 'conversations', conv.id));
-          showToast('Group deleted');
-        } catch (err) {
-          handleFirestoreError(err, OperationType.DELETE, `conversations/${conv.id}`);
-        }
-        return;
-      }
-      let remainingAdmins = conv.adminIds.filter((id) => id !== state.user.uid);
-      if (remainingAdmins.length === 0) {
-        remainingAdmins = [remainingMembers[0]];
-      }
-      const batch = writeBatch(db);
-      batch.update(doc(db, 'conversations', conv.id), {
-        memberIds: remainingMembers,
-        adminIds: remainingAdmins,
-        updatedAt: serverTimestamp(),
-      });
-      batch.delete(doc(db, 'conversations', conv.id, 'members', state.user.uid));
-      try {
-        await batch.commit();
-        showToast('You left the group');
-        closeActiveConversation();
-      } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, `conversations/${conv.id}`);
-      }
-    });
-  });
-}
-
-async function addMemberToGroup(uid) {
-  const conv = state.conversations.get(state.activeConvId);
-  if (!conv || conv.type !== 'group' || conv.memberIds.includes(uid)) return;
-  if (conv.memberIds.length >= 50) {
-    showToast('Group is full (max 50 members).', true);
-    return;
-  }
-  const now = serverTimestamp();
-  const batch = writeBatch(db);
-  batch.update(doc(db, 'conversations', conv.id), {
-    memberIds: [...conv.memberIds, uid],
-    updatedAt: now,
-  });
-  batch.set(doc(db, 'conversations', conv.id, 'members', uid), {
-    userId: uid,
-    role: 'member',
-    groupNickname: '',
-    joinedAt: now,
-    updatedAt: now,
-  });
-  try {
-    await batch.commit();
-    showToast(`${getRealName(uid)} added to group`);
-  } catch (err) {
-    handleFirestoreError(err, OperationType.UPDATE, `conversations/${conv.id}`);
-  }
-}
-
-async function removeMemberFromGroup(uid) {
-  const conv = state.conversations.get(state.activeConvId);
-  if (!conv || conv.type !== 'group') return;
-  const nextMembers = conv.memberIds.filter((id) => id !== uid);
-  const nextAdmins = conv.adminIds.filter((id) => id !== uid);
-  if (nextMembers.length === 0 || nextAdmins.length === 0) return;
-
-  const batch = writeBatch(db);
-  batch.update(doc(db, 'conversations', conv.id), {
-    memberIds: nextMembers,
-    adminIds: nextAdmins,
-    updatedAt: serverTimestamp(),
-  });
-  batch.delete(doc(db, 'conversations', conv.id, 'members', uid));
-  try {
-    await batch.commit();
-    showToast(`${getRealName(uid)} removed from group`);
-  } catch (err) {
-    handleFirestoreError(err, OperationType.UPDATE, `conversations/${conv.id}`);
-  }
-}
-
-/* ─── Nickname Modal ────────────────────────────────────────────────── */
-function openPersonalNicknameModal(targetUid) {
-  state.nicknameTarget = { mode: 'personal', targetId: targetUid };
-  const real = getRealName(targetUid);
-  $('nickname-modal-title').textContent = 'Set Nickname';
-  $('nickname-modal-desc').textContent = `Choose a private nickname for ${real}. Only you will see this across your chats.`;
-  $('nickname-input').value = state.nicknames.get(targetUid) || '';
-  $('nickname-error').classList.add('hidden');
-  openModal('nickname-modal');
-  $('nickname-input').focus();
-}
-
-function openGroupNicknameModal(targetUid) {
-  const convId = state.activeConvId;
-  if (!convId) return;
-  state.nicknameTarget = { mode: 'group', targetId: targetUid, convId };
-  const real = getRealName(targetUid);
-  $('nickname-modal-title').textContent = 'Group Nickname';
-  $('nickname-modal-desc').textContent = `Set a group nickname for ${real} visible to everyone in this group.`;
-  $('nickname-input').value = state.activeMembers.get(targetUid)?.groupNickname || '';
-  $('nickname-error').classList.add('hidden');
-  openModal('nickname-modal');
-  $('nickname-input').focus();
-}
-
-async function saveNickname(value) {
-  const target = state.nicknameTarget;
-  if (!target || !state.user) return;
-  const trimmed = value.trim().slice(0, 40);
-
-  if (target.mode === 'personal') {
-    const ref = doc(db, 'users', state.user.uid, 'nicknames', target.targetId);
-    try {
-      if (!trimmed) {
-        if (state.nicknames.has(target.targetId)) await deleteDoc(ref);
-        showToast('Nickname cleared');
-      } else {
-        await setDoc(ref, {
-          ownerId: state.user.uid,
-          targetId: target.targetId,
-          nickname: trimmed,
-          updatedAt: serverTimestamp(),
-        });
-        showToast('Nickname saved');
-      }
-      closeModal('nickname-modal');
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, `users/${state.user.uid}/nicknames/${target.targetId}`);
-    }
-    return;
-  }
-
-  // Group nickname
-  const ref = doc(db, 'conversations', target.convId, 'members', target.targetId);
-  try {
-    await updateDoc(ref, {
-      groupNickname: trimmed,
-      updatedAt: serverTimestamp(),
-    });
-    showToast(trimmed ? 'Group nickname updated' : 'Group nickname cleared');
-    closeModal('nickname-modal');
-  } catch (err) {
-    handleFirestoreError(err, OperationType.UPDATE, `conversations/${target.convId}/members/${target.targetId}`);
-  }
-}
-
-/* ─── Profile Customizer Modal ──────────────────────────────────────── */
-function renderSwatches(containerId, activeColor, onSelect) {
-  const container = $(containerId);
-  if (!container) return;
-  container.innerHTML = ACCENT_COLORS.map(
-    (c) =>
-      `<button type="button" class="swatch-btn${c === activeColor ? ' active' : ''}" data-color="${c}" style="background:${c}" aria-label="Color ${c}"></button>`,
-  ).join('');
-  container.onclick = (e) => {
-    const btn = e.target.closest('.swatch-btn');
-    if (!btn) return;
-    const color = btn.dataset.color;
-    container.querySelectorAll('.swatch-btn').forEach((b) => b.classList.toggle('active', b === btn));
-    onSelect(color);
-  };
-}
-
-function updateProfilePreview() {
-  const name = $('prof-name').value.trim() || 'Your Name';
-  const handle = $('prof-handle').value.trim() || 'handle';
-  const bio = $('prof-bio').value.trim() || 'Add a short bio to introduce yourself.';
-  const mood = [$('prof-status-emoji').value.trim(), $('prof-status-text').value.trim()].filter(Boolean).join(' ');
-  const avatarType = state.profileAvatarTypeDraft;
-  const avatarValue =
-    avatarType === 'emoji'
-      ? $('prof-avatar-emoji').value.trim() || '😊'
-      : avatarType === 'url'
-        ? $('prof-avatar-url').value.trim()
-        : '';
-
-  $('profile-preview-banner').style.backgroundColor = state.profileAccentDraft;
-  $('profile-preview-name').textContent = name;
-  $('profile-preview-handle').textContent = `@${handle}`;
-  $('profile-preview-mood').textContent = mood;
-  $('profile-preview-bio').textContent = bio;
-
-  renderAvatarInto($('profile-preview-avatar'), {
-    displayName: name,
-    avatarType,
-    avatarValue,
-    accentColor: state.profileAccentDraft,
-  });
-}
-
-function openProfileModal() {
-  const p = state.myProfile;
-  if (!p) return;
-  $('prof-name').value = p.displayName || '';
-  $('prof-handle').value = p.handle || '';
-  $('prof-bio').value = p.bio || '';
-  $('prof-status-emoji').value = p.statusEmoji || '';
-  $('prof-status-text').value = p.statusText || '';
-  state.profileAccentDraft = p.accentColor || ACCENT_COLORS[0];
-  state.profileAvatarTypeDraft = p.avatarType || 'monogram';
-
-  $('prof-avatar-emoji').value = p.avatarType === 'emoji' ? p.avatarValue || '😊' : '😊';
-  $('prof-avatar-url').value = p.avatarType === 'url' ? p.avatarValue || '' : '';
-  $('profile-error').classList.add('hidden');
-
-  renderSwatches('profile-accent-swatches', state.profileAccentDraft, (color) => {
-    state.profileAccentDraft = color;
-    updateProfilePreview();
-  });
-
-  $('prof-emoji-presets').innerHTML = AVATAR_EMOJIS.map(
-    (em) => `<button type="button" class="emoji-preset-btn" data-prof-emoji="${em}">${em}</button>`,
-  ).join('');
-
-  syncAvatarTypeUI();
-  updateProfilePreview();
-  openModal('profile-modal');
-}
-
-function syncAvatarTypeUI() {
-  document.querySelectorAll('[data-avatar-type]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.avatarType === state.profileAvatarTypeDraft);
-  });
-  $('avatar-emoji-picker').classList.toggle('hidden', state.profileAvatarTypeDraft !== 'emoji');
-  $('avatar-url-field').classList.toggle('hidden', state.profileAvatarTypeDraft !== 'url');
-}
-
-async function handleSaveProfile(e) {
-  e.preventDefault();
-  const errEl = $('profile-error');
-  errEl.classList.add('hidden');
-
-  const displayName = $('prof-name').value.trim().slice(0, 60);
-  const handle = sanitizeHandle($('prof-handle').value);
-  const bio = $('prof-bio').value.trim().slice(0, 220);
-  const statusEmoji = $('prof-status-emoji').value.trim().slice(0, 12);
-  const statusText = $('prof-status-text').value.trim().slice(0, 60);
-  let avatarType = state.profileAvatarTypeDraft;
-  let avatarValue = '';
-
-  if (!displayName) {
-    errEl.textContent = 'Display name is required.';
-    errEl.classList.remove('hidden');
-    return;
-  }
-
-  if (avatarType === 'emoji') {
-    avatarValue = $('prof-avatar-emoji').value.trim().slice(0, 12) || '😊';
-  } else if (avatarType === 'url') {
-    const rawUrl = $('prof-avatar-url').value.trim();
-    if (rawUrl && !isSafeHttpUrl(rawUrl)) {
-      errEl.textContent = 'Please provide a valid https:// or http:// image URL.';
-      errEl.classList.remove('hidden');
-      return;
-    }
-    if (!rawUrl) avatarType = 'monogram';
-    else avatarValue = rawUrl.slice(0, 500);
-  }
-
-  const ref = doc(db, 'publicProfiles', state.user.uid);
-  try {
-    await updateDoc(ref, {
-      displayName,
-      handle,
-      bio,
-      statusEmoji,
-      statusText,
-      avatarType,
-      avatarValue,
-      accentColor: state.profileAccentDraft,
-      updatedAt: serverTimestamp(),
-    });
-    closeModal('profile-modal');
-    showToast('Profile saved');
-  } catch (err) {
-    errEl.textContent = 'Could not save profile changes. Please try again.';
-    errEl.classList.remove('hidden');
-    handleFirestoreError(err, OperationType.UPDATE, `publicProfiles/${state.user.uid}`);
-  }
-}
-
-/* ─── Emoji Picker ──────────────────────────────────────────────────── */
-function renderEmojiPicker() {
-  const catWrap = $('emoji-categories');
-  const grid = $('emoji-grid');
-  const queryText = $('emoji-search').value.trim().toLowerCase();
-
-  catWrap.innerHTML = Object.keys(EMOJI_DATA)
+  $('contact-email').textContent = s.email;
+  $('contact-email').href = s.email ? `mailto:${s.email}` : '#contact';
+  $('contact-phone').textContent = s.phone || '';
+  $('contact-phone').classList.toggle('hidden', !s.phone);
+  $('contact-location').textContent = s.location || '';
+
+  const socials = [
+    { label: 'GitHub', url: s.socialGithub },
+    { label: 'LinkedIn', url: s.socialLinkedin },
+    { label: 'Facebook', url: s.socialFacebook },
+    { label: 'Instagram', url: s.socialInstagram },
+    { label: 'Behance', url: s.socialBehance },
+  ].filter((x) => isSafeUrl(x.url));
+
+  $('social-links').innerHTML = socials
     .map(
-      (cat) =>
-        `<button type="button" class="emoji-cat-btn${cat === state.activeEmojiCategory ? ' active' : ''}" data-emoji-cat="${cat}">${cat}</button>`,
+      (item) =>
+        `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.label)} ↗</a>`,
     )
     .join('');
 
-  let emojis = EMOJI_DATA[state.activeEmojiCategory] || [];
-  if (queryText) {
-    emojis = Object.values(EMOJI_DATA).flat().filter((em) => em.includes(queryText));
-    if (emojis.length === 0) emojis = Object.values(EMOJI_DATA).flat().slice(0, 32);
+  $('footer-copy').textContent = `© ${new Date().getFullYear()} ${s.fullName}. All rights reserved.`;
+
+  renderProjects();
+  renderSkills();
+  renderTimeline();
+  renderCertificates();
+}
+
+function renderProjects() {
+  const categories = ['All', ...new Set(state.projects.map((p) => p.category).filter(Boolean))];
+  if (!categories.includes(state.activeCategory)) state.activeCategory = 'All';
+
+  $('project-filters').innerHTML = categories
+    .map(
+      (cat) =>
+        `<button type="button" class="filter-btn${cat === state.activeCategory ? ' active' : ''}" data-filter-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`,
+    )
+    .join('');
+
+  const visible = state.projects.filter(
+    (p) => state.activeCategory === 'All' || p.category === state.activeCategory,
+  );
+
+  if (visible.length === 0) {
+    $('projects-grid').innerHTML = `<p class="meta-line">No projects added in this category yet.</p>`;
+    return;
   }
 
-  grid.innerHTML = emojis
-    .map((em) => `<button type="button" class="emoji-btn" data-insert-emoji="${em}">${em}</button>`)
+  $('projects-grid').innerHTML = visible
+    .map((p, idx) => {
+      const isFeatured = p.featured && idx === 0 && state.activeCategory === 'All';
+      const meta = [p.category, p.year].filter(Boolean).join(' · ');
+      return `
+        <button type="button" class="project-card${isFeatured ? ' featured' : ''}" data-open-project="${escapeHtml(p.id)}">
+          <div class="project-thumb">
+            ${
+              isSafeUrl(p.imageUrl)
+                ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" referrerpolicy="no-referrer" />`
+                : `<div class="img-fallback">${escapeHtml(p.title.slice(0, 2).toUpperCase())}</div>`
+            }
+          </div>
+          <div class="project-info">
+            <span class="meta-line">${escapeHtml(meta)}</span>
+            <h3>${escapeHtml(p.title)}</h3>
+            <p class="project-summary">${escapeHtml(p.summary)}</p>
+            <span class="project-cta">View project →</span>
+          </div>
+        </button>`;
+    })
     .join('');
 }
 
-function insertEmojiAtCursor(emoji) {
-  const input = $('message-input');
-  const start = input.selectionStart ?? input.value.length;
-  const end = input.selectionEnd ?? input.value.length;
-  input.value = input.value.slice(0, start) + emoji + input.value.slice(end);
-  const pos = start + emoji.length;
-  input.focus();
-  input.setSelectionRange(pos, pos);
-  autoResizeTextarea(input);
-}
-
-function autoResizeTextarea(el) {
-  el.style.height = 'auto';
-  el.style.height = `${Math.min(el.scrollHeight, 130)}px`;
-}
-
-/* ─── Navigation Tabs ───────────────────────────────────────────────── */
-function setActiveTab(tab) {
-  state.activeTab = tab;
-  document.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.tab === tab);
+function renderSkills() {
+  const groups = new Map();
+  state.skills.forEach((sk) => {
+    const key = sk.category || 'General';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(sk);
   });
-  const placeholders = {
-    chats: 'Search conversations…',
-    friends: 'Search friends…',
-    requests: 'Filter requests…',
-    discover: 'Search people by name or @handle…',
-  };
-  $('sidebar-search').placeholder = placeholders[tab] || 'Search…';
-  renderSidebar();
+
+  if (groups.size === 0) {
+    $('skills-grid').innerHTML = `<p class="meta-line">Skills can be added inside Admin Studio.</p>`;
+    return;
+  }
+
+  $('skills-grid').innerHTML = [...groups.entries()]
+    .map(
+      ([cat, items]) => `
+        <div class="skill-group">
+          <h3>${escapeHtml(cat)}</h3>
+          ${items
+            .map(
+              (sk) => `
+                <div class="skill-row">
+                  <div class="skill-row-head">
+                    <span>${escapeHtml(sk.name)}</span>
+                    <span class="tabular-nums">${Math.max(0, Math.min(100, Number(sk.level) || 0))}%</span>
+                  </div>
+                  <div class="skill-bar">
+                    <div class="skill-bar-fill" style="width:${Math.max(0, Math.min(100, Number(sk.level) || 0))}%"></div>
+                  </div>
+                </div>`,
+            )
+            .join('')}
+        </div>`,
+    )
+    .join('');
 }
 
-/* ─── Event Binding ─────────────────────────────────────────────────── */
-function bindEvents() {
-  // Theme toggles
-  $('theme-toggle-btn').addEventListener('click', toggleTheme);
-  $('auth-theme-toggle').addEventListener('click', toggleTheme);
+function renderTimeline() {
+  const exp = state.timeline.filter((t) => t.type === 'experience');
+  const edu = state.timeline.filter((t) => t.type === 'education');
 
-  // Google Sign-In
-  $('google-signin-btn').addEventListener('click', async () => {
-    const errEl = $('auth-error');
+  const renderItem = (item) => `
+    <article class="timeline-item">
+      <span class="timeline-period tabular-nums">${escapeHtml(item.period)}</span>
+      <h3>${escapeHtml(item.title)}</h3>
+      <span class="timeline-org">${escapeHtml(item.organization)}</span>
+      ${item.description ? `<p class="timeline-desc">${escapeHtml(item.description)}</p>` : ''}
+    </article>`;
+
+  $('experience-list').innerHTML = exp.length ? exp.map(renderItem).join('') : `<p class="meta-line" style="margin-top:20px">Add experience entries in Admin Studio.</p>`;
+  $('education-list').innerHTML = edu.length ? edu.map(renderItem).join('') : `<p class="meta-line" style="margin-top:20px">Add education entries in Admin Studio.</p>`;
+}
+
+function renderCertificates() {
+  if (state.certs.length === 0) {
+    $('certs-grid').innerHTML = `<p class="meta-line">Add certificates in Admin Studio.</p>`;
+    return;
+  }
+  $('certs-grid').innerHTML = state.certs
+    .map(
+      (c) => `
+        <article class="cert-card">
+          <span class="meta-line tabular-nums">${escapeHtml(c.year || '')}</span>
+          <strong>${escapeHtml(c.title)}</strong>
+          <span class="meta-line">${escapeHtml(c.issuer)}</span>
+          ${
+            isSafeUrl(c.credentialUrl)
+              ? `<a href="${escapeHtml(c.credentialUrl)}" target="_blank" rel="noopener noreferrer">View credential ↗</a>`
+              : ''
+          }
+        </article>`,
+    )
+    .join('');
+}
+
+/* ─── Project Lightbox ──────────────────────────────────────────────── */
+function openProjectModal(projectId) {
+  const p = state.projects.find((x) => x.id === projectId);
+  if (!p) return;
+  const img = $('proj-modal-img');
+  img.src = isSafeUrl(p.imageUrl) ? p.imageUrl : '';
+  img.alt = p.title;
+  $('proj-modal-meta').textContent = [p.category, p.year].filter(Boolean).join(' · ');
+  $('proj-modal-title').textContent = p.title;
+  $('proj-modal-desc').textContent = p.description || p.summary;
+  $('proj-modal-tools').textContent = p.tools ? `Tools: ${p.tools}` : '';
+
+  const liveBtn = $('proj-modal-live');
+  const repoBtn = $('proj-modal-repo');
+  if (isSafeUrl(p.liveUrl)) {
+    liveBtn.href = p.liveUrl;
+    liveBtn.classList.remove('hidden');
+  } else {
+    liveBtn.classList.add('hidden');
+  }
+  if (isSafeUrl(p.repoUrl)) {
+    repoBtn.href = p.repoUrl;
+    repoBtn.classList.remove('hidden');
+  } else {
+    repoBtn.classList.add('hidden');
+  }
+  $('project-modal').classList.remove('hidden');
+}
+
+/* ─── Contact Form Submission ───────────────────────────────────────── */
+async function handleContactSubmit(e) {
+  e.preventDefault();
+  const statusEl = $('contact-status');
+  const btn = $('contact-submit-btn');
+  const name = $('c-name').value.trim().slice(0, 80);
+  const email = $('c-email').value.trim().slice(0, 160);
+  const subject = $('c-subject').value.trim().slice(0, 120);
+  const message = $('c-message').value.trim().slice(0, 2000);
+
+  if (!name || !email || !subject || !message) return;
+
+  btn.disabled = true;
+  statusEl.classList.add('hidden');
+
+  try {
+    await addDoc(collection(db, 'portfolioMessages'), {
+      name,
+      email,
+      subject,
+      message,
+      read: false,
+      createdAt: serverTimestamp(),
+    });
+    e.target.reset();
+    statusEl.textContent = 'Thank you! Your message has been sent.';
+    statusEl.classList.remove('hidden', 'error');
+    showToast('Message sent successfully');
+  } catch (err) {
+    statusEl.textContent = 'Could not send message right now. Please check your email and try again.';
+    statusEl.classList.remove('hidden');
+    statusEl.classList.add('error');
+    handleFirestoreError(err, OperationType.CREATE, 'portfolioMessages');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ─── Admin Studio Logic ────────────────────────────────────────────── */
+function openAdminStudio() {
+  $('admin-overlay').classList.remove('hidden');
+  $('mobile-nav').classList.add('hidden');
+  syncAdminAuthView();
+}
+
+function closeAdminStudio() {
+  $('admin-overlay').classList.add('hidden');
+}
+
+function syncAdminAuthView() {
+  const gate = $('admin-auth-gate');
+  const denied = $('admin-denied-gate');
+  const ws = $('admin-workspace');
+  const signOutBtn = $('admin-signout-btn');
+  const userLabel = $('admin-user-label');
+
+  if (!state.user) {
+    gate.classList.remove('hidden');
+    denied.classList.add('hidden');
+    ws.classList.add('hidden');
+    signOutBtn.classList.add('hidden');
+    userLabel.textContent = 'Manage every section live via Firebase';
+    return;
+  }
+
+  signOutBtn.classList.remove('hidden');
+  userLabel.textContent = `Signed in as ${state.user.email}`;
+
+  if (!state.isAdmin) {
+    gate.classList.add('hidden');
+    denied.classList.remove('hidden');
+    ws.classList.add('hidden');
+    $('admin-denied-text').textContent = `Signed in as ${state.user.email}. Only the site owner (${ADMIN_EMAIL}) can edit this portfolio.`;
+    return;
+  }
+
+  gate.classList.add('hidden');
+  denied.classList.add('hidden');
+  ws.classList.remove('hidden');
+  $('admin-seed-bar').classList.toggle('hidden', state.hasRemoteSite && state.hasRemoteProjects);
+  renderAdminTab();
+}
+
+function startAdminInboxListener() {
+  if (state.inboxUnsub) state.inboxUnsub();
+  state.inboxUnsub = onSnapshot(
+    query(collection(db, 'portfolioMessages'), orderBy('createdAt', 'desc'), limit(60)),
+    (snap) => {
+      state.messages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const unread = state.messages.filter((m) => !m.read).length;
+      $('admin-unread-count').textContent = unread > 0 ? `(${unread})` : '';
+      if (state.adminTab === 'inbox' && !$('admin-overlay').classList.contains('hidden')) {
+        renderAdminTab();
+      }
+    },
+    (err) => console.warn('Inbox listener error:', err),
+  );
+}
+
+async function seedStarterContent() {
+  const btn = $('seed-starter-btn');
+  btn.disabled = true;
+  try {
+    const batch = writeBatch(db);
+    const now = serverTimestamp();
+
+    batch.set(doc(db, 'portfolioSite', 'profile'), { ...DEFAULT_SITE, updatedAt: now });
+    DEFAULT_PROJECTS.forEach((p) => {
+      const { id, ...rest } = p;
+      batch.set(doc(db, 'portfolioProjects', id), { ...rest, createdAt: now, updatedAt: now });
+    });
+    DEFAULT_SKILLS.forEach((sk) => {
+      const { id, ...rest } = sk;
+      batch.set(doc(db, 'portfolioSkills', id), { ...rest, updatedAt: now });
+    });
+    DEFAULT_TIMELINE.forEach((tl) => {
+      const { id, ...rest } = tl;
+      batch.set(doc(db, 'portfolioTimeline', id), { ...rest, updatedAt: now });
+    });
+    DEFAULT_CERTS.forEach((ct) => {
+      const { id, ...rest } = ct;
+      batch.set(doc(db, 'portfolioCertificates', id), { ...rest, updatedAt: now });
+    });
+
+    await batch.commit();
+    showToast('Starter content saved to Firebase');
+    await loadPublicPortfolio();
+    syncAdminAuthView();
+  } catch (err) {
+    showToast('Failed to load starter content.', true);
+    handleFirestoreError(err, OperationType.WRITE, 'seedStarterContent');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderAdminTab() {
+  document.querySelectorAll('.admin-tab').forEach((t) => {
+    t.classList.toggle('active', t.dataset.adminTab === state.adminTab);
+  });
+
+  const body = $('admin-body');
+  if (state.adminTab === 'profile') {
+    renderAdminProfile(body);
+  } else if (state.adminTab === 'projects') {
+    renderAdminProjects(body);
+  } else if (state.adminTab === 'skills') {
+    renderAdminSkills(body);
+  } else if (state.adminTab === 'timeline') {
+    renderAdminTimeline(body);
+  } else if (state.adminTab === 'certs') {
+    renderAdminCerts(body);
+  } else if (state.adminTab === 'inbox') {
+    renderAdminInbox(body);
+  }
+}
+
+function renderAdminProfile(body) {
+  const s = state.site;
+  body.innerHTML = `
+    <form id="admin-profile-form" class="admin-form">
+      <div class="field-row">
+        <div class="field-group">
+          <label>Full Name</label>
+          <input name="fullName" maxlength="80" value="${escapeHtml(s.fullName)}" required />
+        </div>
+        <div class="field-group">
+          <label>Top Bar Brand Mark</label>
+          <input name="brandMark" maxlength="30" value="${escapeHtml(s.brandMark)}" required />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Hero Tagline</label>
+        <input name="tagline" maxlength="160" value="${escapeHtml(s.tagline)}" />
+      </div>
+
+      <div class="field-group">
+        <label>Hero Headline</label>
+        <input name="heroHeadline" maxlength="140" value="${escapeHtml(s.heroHeadline)}" required />
+      </div>
+
+      <div class="field-group">
+        <label>Hero Intro</label>
+        <textarea name="heroBio" rows="3" maxlength="600">${escapeHtml(s.heroBio)}</textarea>
+      </div>
+
+      <div class="field-group">
+        <label>Portrait Image URL (https:// or relative path)</label>
+        <input id="admin-hero-img-input" name="heroImageUrl" maxlength="500" value="${escapeHtml(s.heroImageUrl)}" />
+        <div class="preset-img-row">
+          ${PRESET_IMAGES.map((img) => `<button type="button" class="btn btn-outline btn-sm" data-set-hero-img="${escapeHtml(img.url)}">${escapeHtml(img.label)}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Accent Color</label>
+        <input type="hidden" id="admin-accent-input" name="accentColor" value="${escapeHtml(s.accentColor || '#0f766e')}" />
+        <div class="swatch-row">
+          ${ACCENT_SWATCHES.map(
+            (c) => `<button type="button" class="swatch-btn${c === s.accentColor ? ' active' : ''}" data-pick-accent="${c}" style="background:${c}"></button>`,
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group"><label>Stat 1 Value</label><input name="stat1Value" maxlength="24" value="${escapeHtml(s.stat1Value)}" /></div>
+        <div class="field-group"><label>Stat 1 Label</label><input name="stat1Label" maxlength="40" value="${escapeHtml(s.stat1Label)}" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label>Stat 2 Value</label><input name="stat2Value" maxlength="24" value="${escapeHtml(s.stat2Value)}" /></div>
+        <div class="field-group"><label>Stat 2 Label</label><input name="stat2Label" maxlength="40" value="${escapeHtml(s.stat2Label)}" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label>Stat 3 Value</label><input name="stat3Value" maxlength="24" value="${escapeHtml(s.stat3Value)}" /></div>
+        <div class="field-group"><label>Stat 3 Label</label><input name="stat3Label" maxlength="40" value="${escapeHtml(s.stat3Label)}" /></div>
+      </div>
+
+      <div class="field-group">
+        <label>About Heading</label>
+        <input name="aboutHeading" maxlength="120" value="${escapeHtml(s.aboutHeading)}" />
+      </div>
+
+      <div class="field-group">
+        <label>About Bio</label>
+        <textarea name="aboutBio" rows="4" maxlength="1500">${escapeHtml(s.aboutBio)}</textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group"><label>Location</label><input name="location" maxlength="80" value="${escapeHtml(s.location)}" /></div>
+        <div class="field-group"><label>Availability</label><input name="availability" maxlength="80" value="${escapeHtml(s.availability)}" /></div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group"><label>Public Email</label><input name="email" maxlength="160" value="${escapeHtml(s.email)}" /></div>
+        <div class="field-group"><label>Phone (optional)</label><input name="phone" maxlength="40" value="${escapeHtml(s.phone)}" /></div>
+      </div>
+
+      <div class="field-group"><label>Resume / CV URL (optional)</label><input name="resumeUrl" maxlength="500" value="${escapeHtml(s.resumeUrl)}" placeholder="https://..." /></div>
+
+      <div class="field-row">
+        <div class="field-group"><label>GitHub URL</label><input name="socialGithub" maxlength="300" value="${escapeHtml(s.socialGithub)}" /></div>
+        <div class="field-group"><label>LinkedIn URL</label><input name="socialLinkedin" maxlength="300" value="${escapeHtml(s.socialLinkedin)}" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label>Facebook URL</label><input name="socialFacebook" maxlength="300" value="${escapeHtml(s.socialFacebook)}" /></div>
+        <div class="field-group"><label>Instagram URL</label><input name="socialInstagram" maxlength="300" value="${escapeHtml(s.socialInstagram)}" /></div>
+      </div>
+      <div class="field-group"><label>Behance / Portfolio Link</label><input name="socialBehance" maxlength="300" value="${escapeHtml(s.socialBehance)}" /></div>
+
+      <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+    </form>`;
+
+  body.querySelectorAll('[data-set-hero-img]').forEach((b) => {
+    b.addEventListener('click', () => {
+      $('admin-hero-img-input').value = b.dataset.setHeroImg;
+    });
+  });
+
+  body.querySelectorAll('[data-pick-accent]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const hex = b.dataset.pickAccent;
+      $('admin-accent-input').value = hex;
+      body.querySelectorAll('[data-pick-accent]').forEach((x) => x.classList.toggle('active', x === b));
+      applyAccentColor(hex);
+    });
+  });
+
+  $('admin-profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const payload = {
+      fullName: String(fd.get('fullName') || '').trim().slice(0, 80),
+      brandMark: String(fd.get('brandMark') || '').trim().slice(0, 30),
+      tagline: String(fd.get('tagline') || '').trim().slice(0, 160),
+      heroHeadline: String(fd.get('heroHeadline') || '').trim().slice(0, 140),
+      heroBio: String(fd.get('heroBio') || '').trim().slice(0, 600),
+      heroImageUrl: String(fd.get('heroImageUrl') || '').trim().slice(0, 500),
+      aboutHeading: String(fd.get('aboutHeading') || '').trim().slice(0, 120),
+      aboutBio: String(fd.get('aboutBio') || '').trim().slice(0, 1500),
+      location: String(fd.get('location') || '').trim().slice(0, 80),
+      availability: String(fd.get('availability') || '').trim().slice(0, 80),
+      email: String(fd.get('email') || '').trim().slice(0, 160),
+      phone: String(fd.get('phone') || '').trim().slice(0, 40),
+      resumeUrl: String(fd.get('resumeUrl') || '').trim().slice(0, 500),
+      stat1Value: String(fd.get('stat1Value') || '').trim().slice(0, 24),
+      stat1Label: String(fd.get('stat1Label') || '').trim().slice(0, 40),
+      stat2Value: String(fd.get('stat2Value') || '').trim().slice(0, 24),
+      stat2Label: String(fd.get('stat2Label') || '').trim().slice(0, 40),
+      stat3Value: String(fd.get('stat3Value') || '').trim().slice(0, 24),
+      stat3Label: String(fd.get('stat3Label') || '').trim().slice(0, 40),
+      socialGithub: String(fd.get('socialGithub') || '').trim().slice(0, 300),
+      socialLinkedin: String(fd.get('socialLinkedin') || '').trim().slice(0, 300),
+      socialFacebook: String(fd.get('socialFacebook') || '').trim().slice(0, 300),
+      socialInstagram: String(fd.get('socialInstagram') || '').trim().slice(0, 300),
+      socialBehance: String(fd.get('socialBehance') || '').trim().slice(0, 300),
+      accentColor: String(fd.get('accentColor') || '#0f766e').trim(),
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      await setDoc(doc(db, 'portfolioSite', 'profile'), payload);
+      state.site = { ...state.site, ...payload };
+      state.hasRemoteSite = true;
+      renderPortfolio();
+      showToast('Profile updated live');
+    } catch (err) {
+      showToast('Could not save profile.', true);
+      handleFirestoreError(err, OperationType.WRITE, 'portfolioSite/profile');
+    }
+  });
+}
+
+function renderAdminProjects(body) {
+  const editing = state.projects.find((p) => p.id === state.editingProjectId) || {
+    title: '',
+    category: 'Web Design',
+    year: String(new Date().getFullYear()),
+    tools: '',
+    summary: '',
+    description: '',
+    imageUrl: PRESET_IMAGES[1].url,
+    liveUrl: '',
+    repoUrl: '',
+    featured: false,
+    sortOrder: state.projects.length + 1,
+  };
+
+  body.innerHTML = `
+    <form id="admin-project-form" class="admin-card admin-form">
+      <strong>${state.editingProjectId ? 'Edit Project' : 'Add New Project'}</strong>
+      <div class="field-row">
+        <div class="field-group"><label>Title</label><input name="title" maxlength="100" value="${escapeHtml(editing.title)}" required /></div>
+        <div class="field-group"><label>Category</label><input name="category" maxlength="40" value="${escapeHtml(editing.category)}" required /></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label>Year</label><input name="year" maxlength="16" value="${escapeHtml(editing.year)}" /></div>
+        <div class="field-group"><label>Sort Order</label><input name="sortOrder" type="number" min="0" max="10000" value="${Number(editing.sortOrder ?? 1)}" /></div>
+      </div>
+      <div class="field-group"><label>Tools / Tech (comma separated)</label><input name="tools" maxlength="160" value="${escapeHtml(editing.tools)}" placeholder="HTML, CSS, JavaScript" /></div>
+      <div class="field-group">
+        <label>Image URL</label>
+        <input id="admin-proj-img" name="imageUrl" maxlength="500" value="${escapeHtml(editing.imageUrl)}" />
+        <div class="preset-img-row">
+          ${PRESET_IMAGES.map((img) => `<button type="button" class="btn btn-outline btn-sm" data-set-proj-img="${escapeHtml(img.url)}">${escapeHtml(img.label)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field-group"><label>Short Summary</label><textarea name="summary" rows="2" maxlength="400">${escapeHtml(editing.summary)}</textarea></div>
+      <div class="field-group"><label>Full Description</label><textarea name="description" rows="3" maxlength="2000">${escapeHtml(editing.description)}</textarea></div>
+      <div class="field-row">
+        <div class="field-group"><label>Live URL (optional)</label><input name="liveUrl" maxlength="500" value="${escapeHtml(editing.liveUrl)}" /></div>
+        <div class="field-group"><label>Repo URL (optional)</label><input name="repoUrl" maxlength="500" value="${escapeHtml(editing.repoUrl)}" /></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;">
+        <input type="checkbox" name="featured" ${editing.featured ? 'checked' : ''} /> Featured wide card
+      </label>
+      <div class="lightbox-actions">
+        <button type="submit" class="btn btn-primary btn-sm">${state.editingProjectId ? 'Update Project' : 'Add Project'}</button>
+        ${state.editingProjectId ? `<button type="button" id="cancel-proj-edit" class="btn btn-outline btn-sm">Cancel</button>` : ''}
+      </div>
+    </form>
+
+    <div class="admin-form">
+      ${state.projects
+        .map(
+          (p) => `
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <strong>${escapeHtml(p.title)}</strong>
+                <div class="meta-line">${escapeHtml([p.category, p.year, p.featured ? 'Featured' : ''].filter(Boolean).join(' · '))}</div>
+              </div>
+              <div class="admin-card-actions">
+                <button type="button" class="btn btn-outline btn-sm" data-edit-proj="${escapeHtml(p.id)}">Edit</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" data-del-proj="${escapeHtml(p.id)}">Delete</button>
+              </div>
+            </div>
+          </div>`,
+        )
+        .join('')}
+    </div>`;
+
+  body.querySelectorAll('[data-set-proj-img]').forEach((b) => {
+    b.addEventListener('click', () => { $('admin-proj-img').value = b.dataset.setProjImg; });
+  });
+  $('cancel-proj-edit')?.addEventListener('click', () => { state.editingProjectId = null; renderAdminTab(); });
+
+  $('admin-project-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const now = serverTimestamp();
+    const data = {
+      title: String(fd.get('title') || '').trim().slice(0, 100),
+      category: String(fd.get('category') || 'Work').trim().slice(0, 40),
+      year: String(fd.get('year') || '').trim().slice(0, 16),
+      tools: String(fd.get('tools') || '').trim().slice(0, 160),
+      summary: String(fd.get('summary') || '').trim().slice(0, 400),
+      description: String(fd.get('description') || '').trim().slice(0, 2000),
+      imageUrl: String(fd.get('imageUrl') || '').trim().slice(0, 500),
+      liveUrl: String(fd.get('liveUrl') || '').trim().slice(0, 500),
+      repoUrl: String(fd.get('repoUrl') || '').trim().slice(0, 500),
+      featured: fd.get('featured') === 'on',
+      sortOrder: Math.max(0, Math.min(10000, Number(fd.get('sortOrder') || 1))),
+      updatedAt: now,
+    };
+
+    try {
+      if (state.editingProjectId && state.hasRemoteProjects) {
+        const orig = state.projects.find((x) => x.id === state.editingProjectId);
+        await updateDoc(doc(db, 'portfolioProjects', state.editingProjectId), {
+          ...data,
+          createdAt: orig?.createdAt || now,
+        });
+        showToast('Project updated');
+      } else {
+        await addDoc(collection(db, 'portfolioProjects'), { ...data, createdAt: now });
+        showToast('Project added');
+      }
+      state.editingProjectId = null;
+      await loadPublicPortfolio();
+      renderAdminTab();
+    } catch (err) {
+      showToast('Failed to save project.', true);
+      handleFirestoreError(err, OperationType.WRITE, 'portfolioProjects');
+    }
+  });
+
+  body.querySelectorAll('[data-edit-proj]').forEach((b) => {
+    b.addEventListener('click', () => { state.editingProjectId = b.dataset.editProj; renderAdminTab(); });
+  });
+  body.querySelectorAll('[data-del-proj]').forEach((b) => {
+    b.addEventListener('click', () => {
+      openConfirm('Delete project', 'Remove this project from your live portfolio?', async () => {
+        try {
+          await deleteDoc(doc(db, 'portfolioProjects', b.dataset.delProj));
+          showToast('Project deleted');
+          await loadPublicPortfolio();
+          renderAdminTab();
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `portfolioProjects/${b.dataset.delProj}`);
+        }
+      });
+    });
+  });
+}
+
+function renderAdminSkills(body) {
+  const editing = state.skills.find((x) => x.id === state.editingSkillId) || {
+    name: '',
+    category: 'Development',
+    level: 85,
+    sortOrder: state.skills.length + 1,
+  };
+
+  body.innerHTML = `
+    <form id="admin-skill-form" class="admin-card admin-form">
+      <strong>${state.editingSkillId ? 'Edit Skill' : 'Add New Skill'}</strong>
+      <div class="field-row">
+        <div class="field-group"><label>Skill Name</label><input name="name" maxlength="60" value="${escapeHtml(editing.name)}" required /></div>
+        <div class="field-group"><label>Category</label><input name="category" maxlength="40" value="${escapeHtml(editing.category)}" required /></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label>Proficiency (0–100%)</label><input name="level" type="number" min="0" max="100" value="${Number(editing.level)}" required /></div>
+        <div class="field-group"><label>Sort Order</label><input name="sortOrder" type="number" min="0" max="10000" value="${Number(editing.sortOrder ?? 1)}" /></div>
+      </div>
+      <div class="lightbox-actions">
+        <button type="submit" class="btn btn-primary btn-sm">${state.editingSkillId ? 'Update Skill' : 'Add Skill'}</button>
+        ${state.editingSkillId ? `<button type="button" id="cancel-skill-edit" class="btn btn-outline btn-sm">Cancel</button>` : ''}
+      </div>
+    </form>
+
+    <div class="admin-form">
+      ${state.skills
+        .map(
+          (sk) => `
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <strong>${escapeHtml(sk.name)}</strong>
+                <div class="meta-line tabular-nums">${escapeHtml(sk.category)} · ${sk.level}%</div>
+              </div>
+              <div class="admin-card-actions">
+                <button type="button" class="btn btn-outline btn-sm" data-edit-skill="${escapeHtml(sk.id)}">Edit</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" data-del-skill="${escapeHtml(sk.id)}">Delete</button>
+              </div>
+            </div>
+          </div>`,
+        )
+        .join('')}
+    </div>`;
+
+  $('cancel-skill-edit')?.addEventListener('click', () => { state.editingSkillId = null; renderAdminTab(); });
+  $('admin-skill-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const data = {
+      name: String(fd.get('name') || '').trim().slice(0, 60),
+      category: String(fd.get('category') || 'General').trim().slice(0, 40),
+      level: Math.max(0, Math.min(100, Number(fd.get('level') || 80))),
+      sortOrder: Math.max(0, Math.min(10000, Number(fd.get('sortOrder') || 1))),
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      if (state.editingSkillId) {
+        await setDoc(doc(db, 'portfolioSkills', state.editingSkillId), data);
+        showToast('Skill updated');
+      } else {
+        await addDoc(collection(db, 'portfolioSkills'), data);
+        showToast('Skill added');
+      }
+      state.editingSkillId = null;
+      await loadPublicPortfolio();
+      renderAdminTab();
+    } catch (err) {
+      showToast('Failed to save skill.', true);
+      handleFirestoreError(err, OperationType.WRITE, 'portfolioSkills');
+    }
+  });
+  body.querySelectorAll('[data-edit-skill]').forEach((b) => {
+    b.addEventListener('click', () => { state.editingSkillId = b.dataset.editSkill; renderAdminTab(); });
+  });
+  body.querySelectorAll('[data-del-skill]').forEach((b) => {
+    b.addEventListener('click', () => {
+      openConfirm('Delete skill', 'Remove this skill?', async () => {
+        try {
+          await deleteDoc(doc(db, 'portfolioSkills', b.dataset.delSkill));
+          showToast('Skill deleted');
+          await loadPublicPortfolio();
+          renderAdminTab();
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `portfolioSkills/${b.dataset.delSkill}`);
+        }
+      });
+    });
+  });
+}
+
+function renderAdminTimeline(body) {
+  const editing = state.timeline.find((x) => x.id === state.editingTimelineId) || {
+    type: 'experience',
+    title: '',
+    organization: '',
+    period: '',
+    description: '',
+    sortOrder: state.timeline.length + 1,
+  };
+
+  body.innerHTML = `
+    <form id="admin-tl-form" class="admin-card admin-form">
+      <strong>${state.editingTimelineId ? 'Edit Entry' : 'Add Experience or Education'}</strong>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Section</label>
+          <select name="type">
+            <option value="experience" ${editing.type === 'experience' ? 'selected' : ''}>Experience</option>
+            <option value="education" ${editing.type === 'education' ? 'selected' : ''}>Education</option>
+          </select>
+        </div>
+        <div class="field-group"><label>Period</label><input name="period" maxlength="60" value="${escapeHtml(editing.period)}" placeholder="2023 — Present" required /></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label>Role / Degree</label><input name="title" maxlength="100" value="${escapeHtml(editing.title)}" required /></div>
+        <div class="field-group"><label>Company / Institution</label><input name="organization" maxlength="120" value="${escapeHtml(editing.organization)}" required /></div>
+      </div>
+      <div class="field-group"><label>Description</label><textarea name="description" rows="2" maxlength="500">${escapeHtml(editing.description)}</textarea></div>
+      <div class="field-group"><label>Sort Order</label><input name="sortOrder" type="number" min="0" max="10000" value="${Number(editing.sortOrder ?? 1)}" /></div>
+      <div class="lightbox-actions">
+        <button type="submit" class="btn btn-primary btn-sm">${state.editingTimelineId ? 'Update Entry' : 'Add Entry'}</button>
+        ${state.editingTimelineId ? `<button type="button" id="cancel-tl-edit" class="btn btn-outline btn-sm">Cancel</button>` : ''}
+      </div>
+    </form>
+
+    <div class="admin-form">
+      ${state.timeline
+        .map(
+          (tl) => `
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <strong>${escapeHtml(tl.title)}</strong>
+                <div class="meta-line">${escapeHtml(`${tl.type === 'education' ? 'Education' : 'Experience'} · ${tl.organization} · ${tl.period}`)}</div>
+              </div>
+              <div class="admin-card-actions">
+                <button type="button" class="btn btn-outline btn-sm" data-edit-tl="${escapeHtml(tl.id)}">Edit</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" data-del-tl="${escapeHtml(tl.id)}">Delete</button>
+              </div>
+            </div>
+          </div>`,
+        )
+        .join('')}
+    </div>`;
+
+  $('cancel-tl-edit')?.addEventListener('click', () => { state.editingTimelineId = null; renderAdminTab(); });
+  $('admin-tl-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const data = {
+      type: fd.get('type') === 'education' ? 'education' : 'experience',
+      title: String(fd.get('title') || '').trim().slice(0, 100),
+      organization: String(fd.get('organization') || '').trim().slice(0, 120),
+      period: String(fd.get('period') || '').trim().slice(0, 60),
+      description: String(fd.get('description') || '').trim().slice(0, 500),
+      sortOrder: Math.max(0, Math.min(10000, Number(fd.get('sortOrder') || 1))),
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      if (state.editingTimelineId) {
+        await setDoc(doc(db, 'portfolioTimeline', state.editingTimelineId), data);
+        showToast('Entry updated');
+      } else {
+        await addDoc(collection(db, 'portfolioTimeline'), data);
+        showToast('Entry added');
+      }
+      state.editingTimelineId = null;
+      await loadPublicPortfolio();
+      renderAdminTab();
+    } catch (err) {
+      showToast('Failed to save entry.', true);
+      handleFirestoreError(err, OperationType.WRITE, 'portfolioTimeline');
+    }
+  });
+  body.querySelectorAll('[data-edit-tl]').forEach((b) => {
+    b.addEventListener('click', () => { state.editingTimelineId = b.dataset.editTl; renderAdminTab(); });
+  });
+  body.querySelectorAll('[data-del-tl]').forEach((b) => {
+    b.addEventListener('click', () => {
+      openConfirm('Delete entry', 'Remove this resume item?', async () => {
+        try {
+          await deleteDoc(doc(db, 'portfolioTimeline', b.dataset.delTl));
+          showToast('Entry deleted');
+          await loadPublicPortfolio();
+          renderAdminTab();
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `portfolioTimeline/${b.dataset.delTl}`);
+        }
+      });
+    });
+  });
+}
+
+function renderAdminCerts(body) {
+  const editing = state.certs.find((x) => x.id === state.editingCertId) || {
+    title: '',
+    issuer: '',
+    year: String(new Date().getFullYear()),
+    credentialUrl: '',
+    sortOrder: state.certs.length + 1,
+  };
+
+  body.innerHTML = `
+    <form id="admin-cert-form" class="admin-card admin-form">
+      <strong>${state.editingCertId ? 'Edit Certificate' : 'Add Certificate'}</strong>
+      <div class="field-row">
+        <div class="field-group"><label>Title</label><input name="title" maxlength="100" value="${escapeHtml(editing.title)}" required /></div>
+        <div class="field-group"><label>Issuer</label><input name="issuer" maxlength="100" value="${escapeHtml(editing.issuer)}" required /></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label>Year</label><input name="year" maxlength="16" value="${escapeHtml(editing.year)}" /></div>
+        <div class="field-group"><label>Sort Order</label><input name="sortOrder" type="number" min="0" max="10000" value="${Number(editing.sortOrder ?? 1)}" /></div>
+      </div>
+      <div class="field-group"><label>Credential URL (optional)</label><input name="credentialUrl" maxlength="500" value="${escapeHtml(editing.credentialUrl)}" placeholder="https://..." /></div>
+      <div class="lightbox-actions">
+        <button type="submit" class="btn btn-primary btn-sm">${state.editingCertId ? 'Update Certificate' : 'Add Certificate'}</button>
+        ${state.editingCertId ? `<button type="button" id="cancel-cert-edit" class="btn btn-outline btn-sm">Cancel</button>` : ''}
+      </div>
+    </form>
+
+    <div class="admin-form">
+      ${state.certs
+        .map(
+          (c) => `
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <strong>${escapeHtml(c.title)}</strong>
+                <div class="meta-line">${escapeHtml([c.issuer, c.year].filter(Boolean).join(' · '))}</div>
+              </div>
+              <div class="admin-card-actions">
+                <button type="button" class="btn btn-outline btn-sm" data-edit-cert="${escapeHtml(c.id)}">Edit</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" data-del-cert="${escapeHtml(c.id)}">Delete</button>
+              </div>
+            </div>
+          </div>`,
+        )
+        .join('')}
+    </div>`;
+
+  $('cancel-cert-edit')?.addEventListener('click', () => { state.editingCertId = null; renderAdminTab(); });
+  $('admin-cert-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const data = {
+      title: String(fd.get('title') || '').trim().slice(0, 100),
+      issuer: String(fd.get('issuer') || '').trim().slice(0, 100),
+      year: String(fd.get('year') || '').trim().slice(0, 16),
+      credentialUrl: String(fd.get('credentialUrl') || '').trim().slice(0, 500),
+      sortOrder: Math.max(0, Math.min(10000, Number(fd.get('sortOrder') || 1))),
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      if (state.editingCertId) {
+        await setDoc(doc(db, 'portfolioCertificates', state.editingCertId), data);
+        showToast('Certificate updated');
+      } else {
+        await addDoc(collection(db, 'portfolioCertificates'), data);
+        showToast('Certificate added');
+      }
+      state.editingCertId = null;
+      await loadPublicPortfolio();
+      renderAdminTab();
+    } catch (err) {
+      showToast('Failed to save certificate.', true);
+      handleFirestoreError(err, OperationType.WRITE, 'portfolioCertificates');
+    }
+  });
+  body.querySelectorAll('[data-edit-cert]').forEach((b) => {
+    b.addEventListener('click', () => { state.editingCertId = b.dataset.editCert; renderAdminTab(); });
+  });
+  body.querySelectorAll('[data-del-cert]').forEach((b) => {
+    b.addEventListener('click', () => {
+      openConfirm('Delete certificate', 'Remove this certificate?', async () => {
+        try {
+          await deleteDoc(doc(db, 'portfolioCertificates', b.dataset.delCert));
+          showToast('Certificate deleted');
+          await loadPublicPortfolio();
+          renderAdminTab();
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `portfolioCertificates/${b.dataset.delCert}`);
+        }
+      });
+    });
+  });
+}
+
+function renderAdminInbox(body) {
+  if (state.messages.length === 0) {
+    body.innerHTML = `<p class="meta-line">No visitor messages yet. Submissions from your Contact form will appear here live.</p>`;
+    return;
+  }
+
+  body.innerHTML = state.messages
+    .map(
+      (m) => `
+        <div class="admin-card${m.read ? '' : ' msg-unread'}">
+          <div class="admin-card-head">
+            <div>
+              <strong>${escapeHtml(m.subject)}</strong>
+              <div class="meta-line">${escapeHtml(m.name)} · ${escapeHtml(m.email)} · ${escapeHtml(formatDate(m.createdAt))}</div>
+            </div>
+            <div class="admin-card-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-toggle-msg-read="${escapeHtml(m.id)}">${m.read ? 'Mark unread' : 'Mark read'}</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" data-del-msg="${escapeHtml(m.id)}">Delete</button>
+            </div>
+          </div>
+          <p style="font-size:14px;color:var(--text-secondary);white-space:pre-wrap;">${escapeHtml(m.message)}</p>
+        </div>`,
+    )
+    .join('');
+
+  body.querySelectorAll('[data-toggle-msg-read]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const m = state.messages.find((x) => x.id === b.dataset.toggleMsgRead);
+      if (!m) return;
+      try {
+        await updateDoc(doc(db, 'portfolioMessages', m.id), { read: !m.read });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `portfolioMessages/${m.id}`);
+      }
+    });
+  });
+  body.querySelectorAll('[data-del-msg]').forEach((b) => {
+    b.addEventListener('click', () => {
+      openConfirm('Delete message', 'Delete this contact message permanently?', async () => {
+        try {
+          await deleteDoc(doc(db, 'portfolioMessages', b.dataset.delMsg));
+          showToast('Message deleted');
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `portfolioMessages/${b.dataset.delMsg}`);
+        }
+      });
+    });
+  });
+}
+
+/* ─── Events ────────────────────────────────────────────────────────── */
+function bindEvents() {
+  $('theme-toggle-btn').addEventListener('click', () => {
+    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  $('mobile-menu-btn').addEventListener('click', () => {
+    const nav = $('mobile-nav');
+    const willOpen = nav.classList.contains('hidden');
+    nav.classList.toggle('hidden', !willOpen);
+    $('mobile-menu-btn').setAttribute('aria-expanded', String(willOpen));
+  });
+
+  $('mobile-nav').querySelectorAll('a').forEach((a) => {
+    a.addEventListener('click', () => $('mobile-nav').classList.add('hidden'));
+  });
+
+  $('project-filters').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-filter-cat]');
+    if (!btn) return;
+    state.activeCategory = btn.dataset.filterCat;
+    renderProjects();
+  });
+
+  $('projects-grid').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-open-project]');
+    if (card) openProjectModal(card.dataset.openProject);
+  });
+
+  $('contact-form').addEventListener('submit', handleContactSubmit);
+
+  // Admin open/close
+  ['open-admin-header', 'open-admin-mobile', 'open-admin-footer'].forEach((id) => {
+    $(id)?.addEventListener('click', openAdminStudio);
+  });
+  $('close-admin-btn').addEventListener('click', closeAdminStudio);
+  $('admin-backdrop').addEventListener('click', closeAdminStudio);
+
+  $('admin-google-btn').addEventListener('click', async () => {
+    const errEl = $('admin-auth-error');
     errEl.classList.add('hidden');
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       errEl.textContent = err?.code === 'auth/popup-closed-by-user'
-        ? 'Sign-in popup was closed. Please try again.'
+        ? 'Sign-in closed. Please try again.'
         : 'Sign-in failed. Please try again.';
       errEl.classList.remove('hidden');
     }
   });
 
-  // Sign Out
-  $('signout-btn').addEventListener('click', () => {
-    openConfirm('Sign out', 'Are you sure you want to sign out of Kotha?', 'Sign out', async () => {
-      clearSubscriptions();
+  ['admin-signout-btn', 'admin-switch-btn'].forEach((id) => {
+    $(id).addEventListener('click', async () => {
+      if (state.inboxUnsub) {
+        state.inboxUnsub();
+        state.inboxUnsub = null;
+      }
       await signOut(auth);
     });
   });
 
-  // Tabs & Subfilter
-  document.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
-  });
+  $('seed-starter-btn').addEventListener('click', seedStarterContent);
 
-  document.querySelectorAll('.subfilter-btn').forEach((btn) => {
+  document.querySelectorAll('.admin-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.friendsSubfilter = btn.dataset.subfilter;
-      document.querySelectorAll('.subfilter-btn').forEach((b) => {
-        b.classList.toggle('active', b === btn);
-      });
-      renderSidebar();
+      state.adminTab = btn.dataset.adminTab;
+      renderAdminTab();
     });
   });
 
-  $('sidebar-search').addEventListener('input', (e) => {
-    state.searchQuery = e.target.value;
-    renderSidebar();
+  // Modals & Confirm
+  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => $(btn.dataset.closeModal).classList.add('hidden'));
   });
-
-  // Sidebar empty actions
-  $('empty-discover-btn').addEventListener('click', () => setActiveTab('discover'));
-  $('empty-group-btn').addEventListener('click', openCreateGroupModal);
-  $('new-group-btn').addEventListener('click', openCreateGroupModal);
-
-  // Profile modal triggers
-  $('open-profile-btn').addEventListener('click', openProfileModal);
-  $('footer-profile-btn').addEventListener('click', openProfileModal);
-  $('profile-form').addEventListener('submit', handleSaveProfile);
-
-  ['prof-name', 'prof-handle', 'prof-bio', 'prof-status-emoji', 'prof-status-text', 'prof-avatar-emoji', 'prof-avatar-url'].forEach(
-    (id) => $(id).addEventListener('input', updateProfilePreview),
-  );
-
-  document.querySelectorAll('[data-avatar-type]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.profileAvatarTypeDraft = btn.dataset.avatarType;
-      syncAvatarTypeUI();
-      updateProfilePreview();
+  document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+    bd.addEventListener('click', (e) => {
+      if (e.target === bd) bd.classList.add('hidden');
     });
   });
-
-  $('prof-emoji-presets').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-prof-emoji]');
-    if (!btn) return;
-    $('prof-avatar-emoji').value = btn.dataset.profEmoji;
-    updateProfilePreview();
-  });
-
-  // Group modal
-  $('group-form').addEventListener('submit', handleCreateGroup);
-
-  // Nickname modal
-  $('nickname-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    saveNickname($('nickname-input').value);
-  });
-  $('clear-nickname-btn').addEventListener('click', () => saveNickname(''));
-
-  // Confirm modal
   $('confirm-ok-btn').addEventListener('click', async () => {
     const cb = state.confirmCallback;
     state.confirmCallback = null;
-    closeModal('confirm-modal');
+    $('confirm-modal').classList.add('hidden');
     if (cb) await cb();
   });
 
-  // Generic close modal buttons & backdrop click
-  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
-    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
-  });
-  document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) backdrop.classList.add('hidden');
-    });
-  });
-
-  // Chat header controls
-  $('mobile-back-btn').addEventListener('click', () => {
-    $('app-shell').classList.remove('mobile-chat-open');
-    toggleDrawer(false);
-  });
-  $('header-info-btn').addEventListener('click', () => toggleDrawer());
-  $('chat-header-profile-btn').addEventListener('click', () => toggleDrawer());
-  $('close-drawer-btn').addEventListener('click', () => toggleDrawer(false));
-  $('header-nickname-btn').addEventListener('click', () => {
-    const conv = state.conversations.get(state.activeConvId);
-    if (!conv || conv.type !== 'dm') return;
-    const otherId = getOtherMemberId(conv);
-    if (otherId) openPersonalNicknameModal(otherId);
-  });
-
-  $('blocked-unblock-btn').addEventListener('click', (e) => {
-    const uid = e.currentTarget.dataset.unblockUid;
-    if (uid) unblockUser(uid);
-  });
-
-  // Composer & Emoji picker
-  const msgInput = $('message-input');
-  msgInput.addEventListener('input', () => autoResizeTextarea(msgInput));
-  msgInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      $('message-form').requestSubmit();
-    }
-  });
-  $('message-form').addEventListener('submit', handleSendMessage);
-
-  $('reply-cancel-btn').addEventListener('click', () => {
-    state.replyTo = null;
-    $('reply-bar').classList.add('hidden');
-  });
-
-  $('emoji-toggle-btn').addEventListener('click', (e) => {
-    e.stopPropagation();
-    const picker = $('emoji-picker');
-    const willOpen = picker.classList.contains('hidden');
-    picker.classList.toggle('hidden', !willOpen);
-    e.currentTarget.setAttribute('aria-expanded', String(willOpen));
-    if (willOpen) renderEmojiPicker();
-  });
-
-  $('emoji-search').addEventListener('input', renderEmojiPicker);
-
-  $('emoji-picker').addEventListener('click', (e) => {
-    e.stopPropagation();
-    const catBtn = e.target.closest('[data-emoji-cat]');
-    if (catBtn) {
-      state.activeEmojiCategory = catBtn.dataset.emojiCat;
-      renderEmojiPicker();
-      return;
-    }
-    const emBtn = e.target.closest('[data-insert-emoji]');
-    if (emBtn) {
-      insertEmojiAtCursor(emBtn.dataset.insertEmoji);
-    }
-  });
-
-  document.addEventListener('click', (e) => {
-    const picker = $('emoji-picker');
-    if (!picker.classList.contains('hidden') && !picker.contains(e.target) && e.target !== $('emoji-toggle-btn')) {
-      picker.classList.add('hidden');
-      $('emoji-toggle-btn').setAttribute('aria-expanded', 'false');
-    }
-  });
-
-  // Delegated clicks for sidebar, messages, and drawer
-  $('app-shell').addEventListener('click', (e) => {
-    const openConvBtn = e.target.closest('[data-open-conv]');
-    if (openConvBtn) {
-      openConversation(openConvBtn.dataset.openConv);
-      return;
-    }
-
-    const startDmBtn = e.target.closest('[data-start-dm]');
-    if (startDmBtn) {
-      openOrCreateDM(startDmBtn.dataset.startDm);
-      return;
-    }
-
-    const sendReqBtn = e.target.closest('[data-send-req]');
-    if (sendReqBtn) {
-      sendFriendRequest(sendReqBtn.dataset.sendReq);
-      return;
-    }
-
-    const acceptBtn = e.target.closest('[data-accept-req]');
-    if (acceptBtn) {
-      acceptFriendRequest(acceptBtn.dataset.acceptReq);
-      return;
-    }
-
-    const declineBtn = e.target.closest('[data-decline-req]');
-    if (declineBtn) {
-      declineFriendRequest(declineBtn.dataset.declineReq);
-      return;
-    }
-
-    const cancelBtn = e.target.closest('[data-cancel-req]');
-    if (cancelBtn) {
-      cancelFriendRequest(cancelBtn.dataset.cancelReq);
-      return;
-    }
-
-    const nickBtn = e.target.closest('[data-nick-uid]');
-    if (nickBtn) {
-      openPersonalNicknameModal(nickBtn.dataset.nickUid);
-      return;
-    }
-
-    const groupNickBtn = e.target.closest('[data-group-nick-uid]');
-    if (groupNickBtn) {
-      openGroupNicknameModal(groupNickBtn.dataset.groupNickUid);
-      return;
-    }
-
-    const blockBtn = e.target.closest('[data-block-uid]');
-    if (blockBtn) {
-      const uid = blockBtn.dataset.blockUid;
-      openConfirm(
-        'Block user',
-        `Block ${getRealName(uid)}? Neither of you will be able to send direct messages until unblocked.`,
-        'Block',
-        () => blockUser(uid),
-      );
-      return;
-    }
-
-    const unblockBtn = e.target.closest('[data-unblock-uid]');
-    if (unblockBtn) {
-      unblockUser(unblockBtn.dataset.unblockUid);
-      return;
-    }
-
-    const unfriendBtn = e.target.closest('[data-unfriend-uid]');
-    if (unfriendBtn) {
-      const uid = unfriendBtn.dataset.unfriendUid;
-      openConfirm(
-        'Remove friend',
-        `Remove ${getRealName(uid)} from your friends list?`,
-        'Remove',
-        () => removeFriend(uid),
-      );
-      return;
-    }
-
-    const addMemBtn = e.target.closest('[data-add-member]');
-    if (addMemBtn) {
-      addMemberToGroup(addMemBtn.dataset.addMember);
-      return;
-    }
-
-    const remMemBtn = e.target.closest('[data-remove-member]');
-    if (remMemBtn) {
-      const uid = remMemBtn.dataset.removeMember;
-      openConfirm(
-        'Remove member',
-        `Remove ${getRealName(uid)} from this group?`,
-        'Remove',
-        () => removeMemberFromGroup(uid),
-      );
-      return;
-    }
-
-    const openReactBtn = e.target.closest('[data-open-react]');
-    if (openReactBtn) {
-      e.stopPropagation();
-      showQuickReactPopover(openReactBtn.dataset.openReact, openReactBtn);
-      return;
-    }
-
-    const reactBtn = e.target.closest('[data-toggle-react]');
-    if (reactBtn) {
-      document.querySelectorAll('.quick-react-popover').forEach((el) => el.remove());
-      toggleReaction(reactBtn.dataset.toggleReact, reactBtn.dataset.emoji);
-      return;
-    }
-
-    const replyBtn = e.target.closest('[data-reply-msg]');
-    if (replyBtn) {
-      const msg = state.activeMessages.find((m) => m.id === replyBtn.dataset.replyMsg);
-      if (msg) {
-        state.replyTo = { id: msg.id, text: msg.text, senderId: msg.senderId };
-        $('reply-bar-author').textContent = `Replying to ${getDisplayName(msg.senderId, state.activeConvId)}`;
-        $('reply-bar-preview').textContent = msg.text;
-        $('reply-bar').classList.remove('hidden');
-        $('message-input').focus();
-      }
-      return;
-    }
-
-    const delBtn = e.target.closest('[data-delete-msg]');
-    if (delBtn) {
-      const msgId = delBtn.dataset.deleteMsg;
-      openConfirm('Delete message', 'Delete this message for everyone in the chat?', 'Delete', () =>
-        deleteMessage(msgId),
-      );
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      $('project-modal').classList.add('hidden');
+      $('confirm-modal').classList.add('hidden');
+      closeAdminStudio();
     }
   });
 }
 
-/* ─── Boot Application ──────────────────────────────────────────────── */
+/* ─── Boot ──────────────────────────────────────────────────────────── */
 async function init() {
   applyTheme(state.theme);
   bindEvents();
+  renderPortfolio();
 
   let cfg;
   try {
     const res = await fetch('./firebase-applet-config.json');
-    if (!res.ok) throw new Error('Config fetch failed');
+    if (!res.ok) throw new Error('Missing Firebase config');
     cfg = await res.json();
   } catch {
-    $('boot-screen').innerHTML = `<div class="boot-mark"><span>Missing firebase-applet-config.json</span></div>`;
+    console.warn('Running in offline preview mode — missing firebase-applet-config.json');
     return;
   }
 
@@ -2359,29 +1487,20 @@ async function init() {
   db = getFirestore(app, cfg.firestoreDatabaseId);
 
   testConnection();
+  loadPublicPortfolio();
 
-  onAuthStateChanged(auth, async (user) => {
-    $('boot-screen').classList.add('hidden');
-    if (!user) {
-      clearSubscriptions();
-      state.user = null;
-      state.myProfile = null;
-      state.activeConvId = null;
-      $('app-shell').classList.add('hidden');
-      $('auth-screen').classList.remove('hidden');
-      return;
-    }
-
+  onAuthStateChanged(auth, (user) => {
     state.user = user;
-    $('auth-screen').classList.add('hidden');
-    $('app-shell').classList.remove('hidden');
-
-    try {
-      await ensureUserProfiles(user);
-      startSubscriptions(user.uid);
-    } catch (err) {
-      console.error('Initialization error:', err);
-      showToast('Failed to load profile data. Please refresh.', true);
+    state.isAdmin = isUserAdmin(user);
+    if (state.isAdmin) {
+      startAdminInboxListener();
+    } else if (state.inboxUnsub) {
+      state.inboxUnsub();
+      state.inboxUnsub = null;
+      state.messages = [];
+    }
+    if (!$('admin-overlay').classList.contains('hidden')) {
+      syncAdminAuthView();
     }
   });
 }

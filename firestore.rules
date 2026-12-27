@@ -29,454 +29,240 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+    function isAdmin() {
+      return isVerified()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'sharminakter320820@gmail.com';
     }
 
     function isValidHexColor(color) {
       return color is string && color.size() == 7 && color.matches('^#[0-9a-fA-F]{6}$');
     }
 
-    function isValidAvatarUrl(url) {
+    function isValidSafeUrl(url) {
       return url is string && url.size() <= 500 && (
         url.size() == 0 ||
         url.matches('^https://.*$') ||
-        url.matches('^http://.*$')
+        url.matches('^http://.*$') ||
+        url.matches('^\\./.*$') ||
+        url.matches('^/.*$')
       );
     }
 
-    function convDoc(convId) {
-      return get(/databases/$(database)/documents/conversations/$(convId)).data;
-    }
-
-    function convDocAfter(convId) {
-      return getAfter(/databases/$(database)/documents/conversations/$(convId)).data;
-    }
-
-    function isConvMember(convId) {
-      return exists(/databases/$(database)/documents/conversations/$(convId))
-        && request.auth.uid in convDoc(convId).memberIds;
-    }
-
-    function isConvAdmin(convId) {
-      return exists(/databases/$(database)/documents/conversations/$(convId))
-        && request.auth.uid in convDoc(convId).adminIds;
-    }
-
-    function isConvAdminAfter(convId) {
-      return existsAfter(/databases/$(database)/documents/conversations/$(convId))
-        && request.auth.uid in convDocAfter(convId).adminIds;
-    }
-
-    function isConvMemberAfter(convId) {
-      return existsAfter(/databases/$(database)/documents/conversations/$(convId))
-        && request.auth.uid in convDocAfter(convId).memberIds;
-    }
-
-    function isDmBlocked(memberIds) {
-      let other = memberIds[0] == request.auth.uid ? memberIds[1] : memberIds[0];
-      return exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocks/$(other))
-        || exists(/databases/$(database)/documents/users/$(other)/blocks/$(request.auth.uid));
-    }
-
-    function hasValidAcceptedRequest(userA, userB) {
-      let reqAB = /databases/$(database)/documents/friendRequests/$(userA + '_' + userB);
-      let reqBA = /databases/$(database)/documents/friendRequests/$(userB + '_' + userA);
-      return (existsAfter(reqAB) && getAfter(reqAB).data.status == 'accepted' && getAfter(reqAB).data.toUid == request.auth.uid)
-        || (existsAfter(reqBA) && getAfter(reqBA).data.status == 'accepted' && getAfter(reqBA).data.toUid == request.auth.uid);
-    }
-
-    function dmConvIdForPair(a, b) {
-      return a < b ? 'dm_' + a + '_' + b : 'dm_' + b + '_' + a;
-    }
-
-    // ─── Validation Blueprints ─────────────────────────────────────────
-    function isValidPublicProfile(data, userId) {
+    // ─── Portfolio Validation Blueprints ───────────────────────────────
+    function isValidPortfolioSite(data) {
       return data.keys().hasAll([
-          'userId', 'displayName', 'handle', 'bio', 'statusText', 'statusEmoji',
-          'avatarType', 'avatarValue', 'accentColor', 'createdAt', 'updatedAt'
+          'fullName', 'brandMark', 'tagline', 'heroHeadline', 'heroBio', 'heroImageUrl',
+          'aboutHeading', 'aboutBio', 'location', 'email', 'phone', 'resumeUrl', 'availability',
+          'stat1Label', 'stat1Value', 'stat2Label', 'stat2Value', 'stat3Label', 'stat3Value',
+          'socialGithub', 'socialLinkedin', 'socialFacebook', 'socialInstagram', 'socialBehance',
+          'accentColor', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'userId', 'displayName', 'handle', 'bio', 'statusText', 'statusEmoji',
-          'avatarType', 'avatarValue', 'accentColor', 'createdAt', 'updatedAt'
+          'fullName', 'brandMark', 'tagline', 'heroHeadline', 'heroBio', 'heroImageUrl',
+          'aboutHeading', 'aboutBio', 'location', 'email', 'phone', 'resumeUrl', 'availability',
+          'stat1Label', 'stat1Value', 'stat2Label', 'stat2Value', 'stat3Label', 'stat3Value',
+          'socialGithub', 'socialLinkedin', 'socialFacebook', 'socialInstagram', 'socialBehance',
+          'accentColor', 'updatedAt'
         ])
-        && data.userId is string && data.userId == userId
-        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
-        && data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 32 && data.handle.matches('^[a-z0-9_]+$')
-        && data.bio is string && data.bio.size() <= 220
-        && data.statusText is string && data.statusText.size() <= 60
-        && data.statusEmoji is string && data.statusEmoji.size() <= 12
-        && data.avatarType in ['monogram', 'emoji', 'url']
-        && data.avatarValue is string && data.avatarValue.size() <= 500
-        && (data.avatarType != 'url' || isValidAvatarUrl(data.avatarValue))
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80
+        && data.brandMark is string && data.brandMark.size() >= 1 && data.brandMark.size() <= 30
+        && data.tagline is string && data.tagline.size() <= 160
+        && data.heroHeadline is string && data.heroHeadline.size() >= 1 && data.heroHeadline.size() <= 140
+        && data.heroBio is string && data.heroBio.size() <= 600
+        && isValidSafeUrl(data.heroImageUrl)
+        && data.aboutHeading is string && data.aboutHeading.size() <= 120
+        && data.aboutBio is string && data.aboutBio.size() <= 1500
+        && data.location is string && data.location.size() <= 80
+        && data.email is string && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && isValidSafeUrl(data.resumeUrl)
+        && data.availability is string && data.availability.size() <= 80
+        && data.stat1Label is string && data.stat1Label.size() <= 40
+        && data.stat1Value is string && data.stat1Value.size() <= 24
+        && data.stat2Label is string && data.stat2Label.size() <= 40
+        && data.stat2Value is string && data.stat2Value.size() <= 24
+        && data.stat3Label is string && data.stat3Label.size() <= 40
+        && data.stat3Value is string && data.stat3Value.size() <= 24
+        && isValidSafeUrl(data.socialGithub)
+        && isValidSafeUrl(data.socialLinkedin)
+        && isValidSafeUrl(data.socialFacebook)
+        && isValidSafeUrl(data.socialInstagram)
+        && isValidSafeUrl(data.socialBehance)
         && isValidHexColor(data.accentColor)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'summary', 'description', 'imageUrl', 'liveUrl',
+          'repoUrl', 'year', 'tools', 'featured', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'summary', 'description', 'imageUrl', 'liveUrl',
+          'repoUrl', 'year', 'tools', 'featured', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.summary is string && data.summary.size() <= 400
+        && data.description is string && data.description.size() <= 2000
+        && isValidSafeUrl(data.imageUrl)
+        && isValidSafeUrl(data.liveUrl)
+        && isValidSafeUrl(data.repoUrl)
+        && data.year is string && data.year.size() <= 16
+        && data.tools is string && data.tools.size() <= 160
+        && data.featured is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
 
-    function isValidPrivateAccount(data, userId) {
-      return data.keys().hasAll(['userId', 'email', 'theme', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['userId', 'email', 'theme', 'createdAt', 'updatedAt'])
-        && data.userId is string && data.userId == userId
-        && data.email is string && data.email.size() <= 200
-        && data.theme in ['light', 'dark']
-        && data.createdAt is timestamp
+    function isValidPortfolioSkill(data) {
+      return data.keys().hasAll(['name', 'category', 'level', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'category', 'level', 'sortOrder', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.level is number && data.level >= 0 && data.level <= 100
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
         && data.updatedAt is timestamp;
     }
 
-    function isValidNickname(data, ownerId, targetId) {
-      return data.keys().hasAll(['ownerId', 'targetId', 'nickname', 'updatedAt'])
-        && data.keys().hasOnly(['ownerId', 'targetId', 'nickname', 'updatedAt'])
-        && data.ownerId is string && data.ownerId == ownerId
-        && data.targetId is string && data.targetId == targetId
-        && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 40
+    function isValidPortfolioTimeline(data) {
+      return data.keys().hasAll(['type', 'title', 'organization', 'period', 'description', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['type', 'title', 'organization', 'period', 'description', 'sortOrder', 'updatedAt'])
+        && data.type in ['education', 'experience']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.organization is string && data.organization.size() >= 1 && data.organization.size() <= 120
+        && data.period is string && data.period.size() >= 1 && data.period.size() <= 60
+        && data.description is string && data.description.size() <= 500
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
         && data.updatedAt is timestamp;
     }
 
-    function isValidBlockEntry(data, ownerId, targetId) {
-      return data.keys().hasAll(['ownerId', 'targetId', 'blockedAt'])
-        && data.keys().hasOnly(['ownerId', 'targetId', 'blockedAt'])
-        && data.ownerId is string && data.ownerId == ownerId
-        && data.targetId is string && data.targetId == targetId
-        && data.blockedAt is timestamp;
-    }
-
-    function isValidFriendRequest(data) {
-      return data.keys().hasAll(['fromUid', 'toUid', 'status', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['fromUid', 'toUid', 'status', 'createdAt', 'updatedAt'])
-        && data.fromUid is string && isValidId(data.fromUid)
-        && data.toUid is string && isValidId(data.toUid)
-        && data.fromUid != data.toUid
-        && data.status in ['pending', 'accepted', 'declined']
-        && data.createdAt is timestamp
+    function isValidPortfolioCertificate(data) {
+      return data.keys().hasAll(['title', 'issuer', 'year', 'credentialUrl', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'issuer', 'year', 'credentialUrl', 'sortOrder', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.issuer is string && data.issuer.size() >= 1 && data.issuer.size() <= 100
+        && data.year is string && data.year.size() <= 16
+        && isValidSafeUrl(data.credentialUrl)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
         && data.updatedAt is timestamp;
     }
 
-    function isValidFriendship(data) {
-      return data.keys().hasAll(['userA', 'userB', 'memberIds', 'createdAt'])
-        && data.keys().hasOnly(['userA', 'userB', 'memberIds', 'createdAt'])
-        && data.userA is string && isValidId(data.userA)
-        && data.userB is string && isValidId(data.userB)
-        && data.userA < data.userB
-        && data.memberIds is list && data.memberIds.size() == 2
-        && data.memberIds[0] == data.userA && data.memberIds[1] == data.userB
+    function isValidPortfolioMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'read', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'subject', 'message', 'read', 'createdAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 120
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 2000
+        && data.read is bool
         && data.createdAt is timestamp;
     }
 
-    function isValidConversation(data) {
-      return data.keys().hasAll([
-          'type', 'title', 'description', 'iconEmoji', 'accentColor',
-          'createdBy', 'adminIds', 'memberIds', 'lastMessageText',
-          'lastMessageSenderId', 'lastMessageAt', 'createdAt', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'type', 'title', 'description', 'iconEmoji', 'accentColor',
-          'createdBy', 'adminIds', 'memberIds', 'lastMessageText',
-          'lastMessageSenderId', 'lastMessageAt', 'createdAt', 'updatedAt'
-        ])
-        && data.type in ['dm', 'group']
-        && data.title is string && data.title.size() <= 60
-        && data.description is string && data.description.size() <= 220
-        && data.iconEmoji is string && data.iconEmoji.size() <= 12
-        && isValidHexColor(data.accentColor)
-        && data.createdBy is string && isValidId(data.createdBy)
-        && data.adminIds is list && data.adminIds.size() >= 1 && data.adminIds.size() <= 30 && data.adminIds[0] is string
-        && data.memberIds is list && data.memberIds.size() >= 1 && data.memberIds.size() <= 50 && data.memberIds[0] is string
-        && data.lastMessageText is string && data.lastMessageText.size() <= 160
-        && data.lastMessageSenderId is string && data.lastMessageSenderId.size() <= 128
-        && data.lastMessageAt is timestamp
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidConversationMember(data, memberUid) {
-      return data.keys().hasAll(['userId', 'role', 'groupNickname', 'joinedAt', 'updatedAt'])
-        && data.keys().hasOnly(['userId', 'role', 'groupNickname', 'joinedAt', 'updatedAt'])
-        && data.userId is string && data.userId == memberUid
-        && data.role in ['admin', 'member']
-        && data.groupNickname is string && data.groupNickname.size() <= 40
-        && data.joinedAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidMessage(data) {
-      return data.keys().hasAll([
-          'senderId', 'text', 'replyToId', 'replyToText', 'replyToSenderId',
-          'reactions', 'deleted', 'createdAt', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'senderId', 'text', 'replyToId', 'replyToText', 'replyToSenderId',
-          'reactions', 'deleted', 'createdAt', 'updatedAt'
-        ])
-        && data.senderId is string && isValidId(data.senderId)
-        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1500
-        && data.replyToId is string && data.replyToId.size() <= 128
-        && data.replyToText is string && data.replyToText.size() <= 160
-        && data.replyToSenderId is string && data.replyToSenderId.size() <= 128
-        && data.reactions is map && data.reactions.size() <= 12
-        && data.deleted is bool
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
-    // ─── /publicProfiles/{userId} (Zero PII) ───────────────────────────
-    match /publicProfiles/{userId} {
-      allow get: if isSignedIn() && isValidId(userId);
-      allow list: if isSignedIn() && resource.data.userId is string;
-
-      allow create: if isVerified() && isValidId(userId) && isOwner(userId)
-        && isValidPublicProfile(incoming(), userId)
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
-
-      allow update: if isVerified() && isValidId(userId) && isOwner(userId)
-        && isValidPublicProfile(incoming(), userId)
-        && incoming().userId == existing().userId
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'displayName', 'handle', 'bio', 'statusText', 'statusEmoji',
-          'avatarType', 'avatarValue', 'accentColor', 'updatedAt'
-        ]);
-
-      allow delete: if false;
-    }
-
-    // ─── /users/{userId}/private/{docId} (Owner-only PII) ─────────────
-    match /users/{userId}/private/{docId} {
-      allow get: if isOwner(userId) && isValidId(userId) && isValidId(docId);
+    // ─── /portfolioSite/{docId} (Public Read, Admin Write) ──────────────
+    match /portfolioSite/{docId} {
+      allow get: if isValidId(docId) && docId == 'profile';
       allow list: if false;
 
-      allow create: if isVerified() && isOwner(userId) && isValidId(userId) && docId == 'account'
-        && isValidPrivateAccount(incoming(), userId)
-        && incoming().createdAt == request.time
+      allow create: if isAdmin() && isValidId(docId) && docId == 'profile'
+        && isValidPortfolioSite(incoming())
         && incoming().updatedAt == request.time;
 
-      allow update: if isVerified() && isOwner(userId) && isValidId(userId) && docId == 'account'
-        && isValidPrivateAccount(incoming(), userId)
-        && incoming().userId == existing().userId
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'theme', 'updatedAt']);
+      allow update: if isAdmin() && isValidId(docId) && docId == 'profile'
+        && isValidPortfolioSite(incoming())
+        && incoming().updatedAt == request.time;
 
       allow delete: if false;
     }
 
-    // ─── /users/{userId}/nicknames/{targetId} (Owner-only) ─────────────
-    match /users/{userId}/nicknames/{targetId} {
-      allow get: if isOwner(userId) && isValidId(userId) && isValidId(targetId);
-      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+    // ─── /portfolioProjects/{projectId} (Public Read, Admin Write) ──────
+    match /portfolioProjects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if resource.data.title is string;
 
-      allow create: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(targetId)
-        && isValidNickname(incoming(), userId, targetId)
+      allow create: if isAdmin() && isValidId(projectId)
+        && isValidPortfolioProject(incoming())
+        && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
-      allow update: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(targetId)
-        && isValidNickname(incoming(), userId, targetId)
-        && incoming().ownerId == existing().ownerId
-        && incoming().targetId == existing().targetId
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'updatedAt']);
-
-      allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(targetId);
-    }
-
-    // ─── /users/{userId}/blocks/{targetId} ─────────────────────────────
-    match /users/{userId}/blocks/{targetId} {
-      allow get: if isSignedIn() && isValidId(userId) && isValidId(targetId)
-        && (request.auth.uid == userId || request.auth.uid == targetId);
-      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
-
-      allow create: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(targetId)
-        && userId != targetId
-        && isValidBlockEntry(incoming(), userId, targetId)
-        && incoming().blockedAt == request.time;
-
-      allow update: if false;
-
-      allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(targetId);
-    }
-
-    // ─── /friendRequests/{requestId} ───────────────────────────────────
-    match /friendRequests/{requestId} {
-      allow get: if isSignedIn() && isValidId(requestId)
-        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
-      allow list: if isSignedIn()
-        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
-
-      allow create: if isVerified() && isValidId(requestId)
-        && isValidFriendRequest(incoming())
-        && incoming().fromUid == request.auth.uid
-        && incoming().status == 'pending'
-        && requestId == incoming().fromUid + '_' + incoming().toUid
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time
-        && exists(/databases/$(database)/documents/publicProfiles/$(incoming().toUid));
-
-      allow update: if isVerified() && isValidId(requestId)
-        && isValidFriendRequest(incoming())
-        && incoming().fromUid == existing().fromUid
-        && incoming().toUid == existing().toUid
+      allow update: if isAdmin() && isValidId(projectId)
+        && isValidPortfolioProject(incoming())
         && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
-        && (
-          // Action: Receiver accepts or declines pending request
-          (existing().toUid == request.auth.uid && existing().status == 'pending' && incoming().status in ['accepted', 'declined'])
-          // Action: Sender re-sends a declined request
-          || (existing().fromUid == request.auth.uid && existing().status == 'declined' && incoming().status == 'pending')
-        );
+        && incoming().updatedAt == request.time;
 
-      allow delete: if isVerified() && isValidId(requestId)
-        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+      allow delete: if isAdmin() && isValidId(projectId);
     }
 
-    // ─── /friendships/{friendshipId} ───────────────────────────────────
-    match /friendships/{friendshipId} {
-      allow get: if isSignedIn() && isValidId(friendshipId)
-        && request.auth.uid in existing().memberIds;
-      allow list: if isSignedIn()
-        && request.auth.uid in resource.data.memberIds;
+    // ─── /portfolioSkills/{skillId} (Public Read, Admin Write) ──────────
+    match /portfolioSkills/{skillId} {
+      allow get: if isValidId(skillId);
+      allow list: if resource.data.name is string;
 
-      allow create: if isVerified() && isValidId(friendshipId)
-        && isValidFriendship(incoming())
-        && request.auth.uid in incoming().memberIds
-        && friendshipId == incoming().userA + '_' + incoming().userB
-        && incoming().createdAt == request.time
-        && hasValidAcceptedRequest(incoming().userA, incoming().userB);
+      allow create: if isAdmin() && isValidId(skillId)
+        && isValidPortfolioSkill(incoming())
+        && incoming().updatedAt == request.time;
 
-      allow update: if false;
+      allow update: if isAdmin() && isValidId(skillId)
+        && isValidPortfolioSkill(incoming())
+        && incoming().updatedAt == request.time;
 
-      allow delete: if isVerified() && isValidId(friendshipId)
-        && request.auth.uid in existing().memberIds;
+      allow delete: if isAdmin() && isValidId(skillId);
     }
 
-    // ─── /conversations/{convId} ───────────────────────────────────────
-    match /conversations/{convId} {
-      allow get: if isSignedIn() && isValidId(convId)
-        && request.auth.uid in existing().memberIds;
-      allow list: if isSignedIn()
-        && request.auth.uid in resource.data.memberIds;
+    // ─── /portfolioTimeline/{itemId} (Public Read, Admin Write) ─────────
+    match /portfolioTimeline/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.title is string;
 
-      allow create: if isVerified() && isValidId(convId)
-        && isValidConversation(incoming())
-        && incoming().createdBy == request.auth.uid
-        && request.auth.uid in incoming().memberIds
-        && request.auth.uid in incoming().adminIds
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time
-        && incoming().lastMessageAt == request.time
-        && (
-          (incoming().type == 'dm'
-            && incoming().memberIds.size() == 2
-            && incoming().memberIds[0] != incoming().memberIds[1]
-            && convId == dmConvIdForPair(incoming().memberIds[0], incoming().memberIds[1])
-            && !isDmBlocked(incoming().memberIds))
-          || (incoming().type == 'group'
-            && incoming().title.size() >= 1)
-        );
+      allow create: if isAdmin() && isValidId(itemId)
+        && isValidPortfolioTimeline(incoming())
+        && incoming().updatedAt == request.time;
 
-      allow update: if isVerified() && isValidId(convId)
-        && isValidConversation(incoming())
-        && request.auth.uid in existing().memberIds
-        && incoming().type == existing().type
-        && incoming().createdBy == existing().createdBy
+      allow update: if isAdmin() && isValidId(itemId)
+        && isValidPortfolioTimeline(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // ─── /portfolioCertificates/{certId} (Public Read, Admin Write) ─────
+    match /portfolioCertificates/{certId} {
+      allow get: if isValidId(certId);
+      allow list: if resource.data.title is string;
+
+      allow create: if isAdmin() && isValidId(certId)
+        && isValidPortfolioCertificate(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() && isValidId(certId)
+        && isValidPortfolioCertificate(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(certId);
+    }
+
+    // ─── /portfolioMessages/{msgId} (Public Create, Admin Read/Manage) ─
+    match /portfolioMessages/{msgId} {
+      allow get: if isAdmin() && isValidId(msgId);
+      allow list: if isAdmin() && resource.data.name is string;
+
+      allow create: if isValidId(msgId)
+        && isValidPortfolioMessage(incoming())
+        && incoming().read == false
+        && incoming().createdAt == request.time;
+
+      allow update: if isAdmin() && isValidId(msgId)
+        && isValidPortfolioMessage(incoming())
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming().subject == existing().subject
+        && incoming().message == existing().message
         && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && (
-          // Action: Any member updates last message preview
-          (incoming().diff(existing()).affectedKeys().hasOnly(['lastMessageText', 'lastMessageSenderId', 'lastMessageAt', 'updatedAt'])
-            && incoming().lastMessageSenderId == request.auth.uid
-            && incoming().lastMessageAt == request.time
-            && (existing().type != 'dm' || !isDmBlocked(existing().memberIds)))
-          // Action: Admin updates group profile details
-          || (existing().type == 'group'
-            && request.auth.uid in existing().adminIds
-            && incoming().title.size() >= 1
-            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'iconEmoji', 'accentColor', 'updatedAt']))
-          // Action: Admin manages group members or admins
-          || (existing().type == 'group'
-            && request.auth.uid in existing().adminIds
-            && incoming().diff(existing()).affectedKeys().hasOnly(['memberIds', 'adminIds', 'updatedAt']))
-          // Action: Member leaves group
-          || (existing().type == 'group'
-            && incoming().diff(existing()).affectedKeys().hasOnly(['memberIds', 'adminIds', 'updatedAt'])
-            && !(request.auth.uid in incoming().memberIds)
-            && !(request.auth.uid in incoming().adminIds)
-            && incoming().memberIds.size() == existing().memberIds.size() - 1)
-        );
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
 
-      allow delete: if isVerified() && isValidId(convId)
-        && existing().type == 'group'
-        && request.auth.uid in existing().adminIds;
-
-      // ─── /conversations/{convId}/members/{memberUid} ─────────────────
-      match /members/{memberUid} {
-        allow get: if isSignedIn() && isValidId(convId) && isValidId(memberUid)
-          && isConvMember(convId);
-        allow list: if isSignedIn() && isValidId(convId)
-          && isConvMember(convId);
-
-        allow create: if isVerified() && isValidId(convId) && isValidId(memberUid)
-          && isValidConversationMember(incoming(), memberUid)
-          && incoming().joinedAt == request.time
-          && incoming().updatedAt == request.time
-          && (
-            (isConvMemberAfter(convId) && memberUid in convDocAfter(convId).memberIds)
-            || isConvAdminAfter(convId)
-          );
-
-        allow update: if isVerified() && isValidId(convId) && isValidId(memberUid)
-          && isValidConversationMember(incoming(), memberUid)
-          && isConvMember(convId)
-          && incoming().userId == existing().userId
-          && incoming().joinedAt == existing().joinedAt
-          && incoming().updatedAt == request.time
-          && (
-            // Action: Any conversation member can update group nickname
-            incoming().diff(existing()).affectedKeys().hasOnly(['groupNickname', 'updatedAt'])
-            // Action: Admin can update role + group nickname
-            || (isConvAdmin(convId) && incoming().diff(existing()).affectedKeys().hasOnly(['groupNickname', 'role', 'updatedAt']))
-          );
-
-        allow delete: if isVerified() && isValidId(convId) && isValidId(memberUid)
-          && (request.auth.uid == memberUid || isConvAdmin(convId));
-      }
-
-      // ─── /conversations/{convId}/messages/{messageId} ────────────────
-      match /messages/{messageId} {
-        allow get: if isSignedIn() && isValidId(convId) && isValidId(messageId)
-          && isConvMember(convId);
-        allow list: if isSignedIn() && isValidId(convId)
-          && isConvMember(convId);
-
-        allow create: if isVerified() && isValidId(convId) && isValidId(messageId)
-          && isValidMessage(incoming())
-          && isConvMember(convId)
-          && incoming().senderId == request.auth.uid
-          && incoming().deleted == false
-          && incoming().createdAt == request.time
-          && incoming().updatedAt == request.time
-          && (convDoc(convId).type != 'dm' || !isDmBlocked(convDoc(convId).memberIds));
-
-        allow update: if isVerified() && isValidId(convId) && isValidId(messageId)
-          && isValidMessage(incoming())
-          && isConvMember(convId)
-          && incoming().senderId == existing().senderId
-          && incoming().createdAt == existing().createdAt
-          && incoming().updatedAt == request.time
-          && (
-            // Action: Any member toggles emoji reactions
-            incoming().diff(existing()).affectedKeys().hasOnly(['reactions', 'updatedAt'])
-            // Action: Sender edits or soft-deletes own message
-            || (existing().senderId == request.auth.uid
-              && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'deleted', 'updatedAt']))
-          );
-
-        allow delete: if isVerified() && isValidId(convId) && isValidId(messageId)
-          && isConvMember(convId)
-          && existing().senderId == request.auth.uid;
-      }
+      allow delete: if isAdmin() && isValidId(msgId);
     }
   }
 }

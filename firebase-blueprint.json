@@ -1,420 +1,150 @@
 {
   "entities": {
-    "PublicProfile": {
-      "title": "PublicProfile",
-      "description": "Publicly visible user profile without PII such as email or phone.",
+    "PortfolioSite": {
+      "title": "PortfolioSite",
+      "description": "Public profile, hero copy, metrics, contact details, and social links for the portfolio.",
       "type": "object",
       "properties": {
-        "userId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "displayName": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 60
-        },
-        "handle": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 32,
-          "pattern": "^[a-z0-9_]+$"
-        },
-        "bio": {
-          "type": "string",
-          "maxLength": 220
-        },
-        "statusText": {
-          "type": "string",
-          "maxLength": 60
-        },
-        "statusEmoji": {
-          "type": "string",
-          "maxLength": 12
-        },
-        "avatarType": {
-          "type": "string",
-          "enum": ["monogram", "emoji", "url"]
-        },
-        "avatarValue": {
-          "type": "string",
-          "maxLength": 500
-        },
-        "accentColor": {
-          "type": "string",
-          "minLength": 7,
-          "maxLength": 7,
-          "pattern": "^#[0-9a-fA-F]{6}$"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "brandMark": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "heroHeadline": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "heroBio": { "type": "string", "maxLength": 600 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "aboutHeading": { "type": "string", "maxLength": 120 },
+        "aboutBio": { "type": "string", "maxLength": 1500 },
+        "location": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "resumeUrl": { "type": "string", "maxLength": 500 },
+        "availability": { "type": "string", "maxLength": 80 },
+        "stat1Label": { "type": "string", "maxLength": 40 },
+        "stat1Value": { "type": "string", "maxLength": 24 },
+        "stat2Label": { "type": "string", "maxLength": 40 },
+        "stat2Value": { "type": "string", "maxLength": 24 },
+        "stat3Label": { "type": "string", "maxLength": 40 },
+        "stat3Value": { "type": "string", "maxLength": 24 },
+        "socialGithub": { "type": "string", "maxLength": 300 },
+        "socialLinkedin": { "type": "string", "maxLength": 300 },
+        "socialFacebook": { "type": "string", "maxLength": 300 },
+        "socialInstagram": { "type": "string", "maxLength": 300 },
+        "socialBehance": { "type": "string", "maxLength": 300 },
+        "accentColor": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "userId",
-        "displayName",
-        "handle",
-        "bio",
-        "statusText",
-        "statusEmoji",
-        "avatarType",
-        "avatarValue",
-        "accentColor",
-        "createdAt",
-        "updatedAt"
+        "fullName", "brandMark", "tagline", "heroHeadline", "heroBio", "heroImageUrl",
+        "aboutHeading", "aboutBio", "location", "email", "phone", "resumeUrl", "availability",
+        "stat1Label", "stat1Value", "stat2Label", "stat2Value", "stat3Label", "stat3Value",
+        "socialGithub", "socialLinkedin", "socialFacebook", "socialInstagram", "socialBehance",
+        "accentColor", "updatedAt"
       ]
     },
-    "PrivateAccount": {
-      "title": "PrivateAccount",
-      "description": "Owner-only PII and account preferences.",
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Showcase project card and full lightbox details.",
       "type": "object",
       "properties": {
-        "userId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "email": {
-          "type": "string",
-          "maxLength": 200
-        },
-        "theme": {
-          "type": "string",
-          "enum": ["light", "dark"]
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": ["userId", "email", "theme", "createdAt", "updatedAt"]
-    },
-    "Nickname": {
-      "title": "Nickname",
-      "description": "Private custom nickname assigned by a user to another user.",
-      "type": "object",
-      "properties": {
-        "ownerId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "targetId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "nickname": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 40
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": ["ownerId", "targetId", "nickname", "updatedAt"]
-    },
-    "BlockEntry": {
-      "title": "BlockEntry",
-      "description": "Record indicating one user has blocked another.",
-      "type": "object",
-      "properties": {
-        "ownerId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "targetId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "blockedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": ["ownerId", "targetId", "blockedAt"]
-    },
-    "FriendRequest": {
-      "title": "FriendRequest",
-      "description": "Directed friend request between two users.",
-      "type": "object",
-      "properties": {
-        "fromUid": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "toUid": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "status": {
-          "type": "string",
-          "enum": ["pending", "accepted", "declined"]
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": ["fromUid", "toUid", "status", "createdAt", "updatedAt"]
-    },
-    "Friendship": {
-      "title": "Friendship",
-      "description": "Accepted bidirectional friendship between two users.",
-      "type": "object",
-      "properties": {
-        "userA": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "userB": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "memberIds": {
-          "type": "array",
-          "description": "Sorted pair [userA, userB]."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": ["userA", "userB", "memberIds", "createdAt"]
-    },
-    "Conversation": {
-      "title": "Conversation",
-      "description": "Direct message thread or multi-member group chat.",
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "enum": ["dm", "group"]
-        },
-        "title": {
-          "type": "string",
-          "maxLength": 60
-        },
-        "description": {
-          "type": "string",
-          "maxLength": 220
-        },
-        "iconEmoji": {
-          "type": "string",
-          "maxLength": 12
-        },
-        "accentColor": {
-          "type": "string",
-          "minLength": 7,
-          "maxLength": 7,
-          "pattern": "^#[0-9a-fA-F]{6}$"
-        },
-        "createdBy": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "adminIds": {
-          "type": "array",
-          "description": "Admin user IDs (max 30)."
-        },
-        "memberIds": {
-          "type": "array",
-          "description": "Participant user IDs (max 50)."
-        },
-        "lastMessageText": {
-          "type": "string",
-          "maxLength": 160
-        },
-        "lastMessageSenderId": {
-          "type": "string",
-          "maxLength": 128
-        },
-        "lastMessageAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "liveUrl": { "type": "string", "maxLength": 500 },
+        "repoUrl": { "type": "string", "maxLength": 500 },
+        "year": { "type": "string", "maxLength": 16 },
+        "tools": { "type": "string", "maxLength": 160 },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "type",
-        "title",
-        "description",
-        "iconEmoji",
-        "accentColor",
-        "createdBy",
-        "adminIds",
-        "memberIds",
-        "lastMessageText",
-        "lastMessageSenderId",
-        "lastMessageAt",
-        "createdAt",
-        "updatedAt"
+        "title", "category", "summary", "description", "imageUrl", "liveUrl",
+        "repoUrl", "year", "tools", "featured", "sortOrder", "createdAt", "updatedAt"
       ]
     },
-    "ConversationMember": {
-      "title": "ConversationMember",
-      "description": "Member metadata and group nickname for a conversation.",
+    "PortfolioSkill": {
+      "title": "PortfolioSkill",
+      "description": "Skill entry with category and proficiency percentage.",
       "type": "object",
       "properties": {
-        "userId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "role": {
-          "type": "string",
-          "enum": ["admin", "member"]
-        },
-        "groupNickname": {
-          "type": "string",
-          "maxLength": 40
-        },
-        "joinedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "level": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["userId", "role", "groupNickname", "joinedAt", "updatedAt"]
+      "required": ["name", "category", "level", "sortOrder", "updatedAt"]
     },
-    "Message": {
-      "title": "Message",
-      "description": "Single chat message inside a conversation.",
+    "PortfolioTimeline": {
+      "title": "PortfolioTimeline",
+      "description": "Education or experience milestone.",
       "type": "object",
       "properties": {
-        "senderId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "text": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1500
-        },
-        "replyToId": {
-          "type": "string",
-          "maxLength": 128
-        },
-        "replyToText": {
-          "type": "string",
-          "maxLength": 160
-        },
-        "replyToSenderId": {
-          "type": "string",
-          "maxLength": 128
-        },
-        "reactions": {
-          "type": "object",
-          "description": "Map from emoji character to array of user IDs (max 12 emoji keys)."
-        },
-        "deleted": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "type": { "type": "string", "enum": ["education", "experience"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "period": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "senderId",
-        "text",
-        "replyToId",
-        "replyToText",
-        "replyToSenderId",
-        "reactions",
-        "deleted",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["type", "title", "organization", "period", "description", "sortOrder", "updatedAt"]
+    },
+    "PortfolioCertificate": {
+      "title": "PortfolioCertificate",
+      "description": "Certificate or achievement record.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "issuer": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "year": { "type": "string", "maxLength": 16 },
+        "credentialUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "issuer", "year", "credentialUrl", "sortOrder", "updatedAt"]
+    },
+    "PortfolioMessage": {
+      "title": "PortfolioMessage",
+      "description": "Contact form submission readable strictly by admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "read", "createdAt"]
     }
   },
   "firestore": {
-    "/publicProfiles/{userId}": {
-      "schema": { "$ref": "#/entities/PublicProfile" },
-      "description": "Public user profile cards without PII."
+    "/portfolioSite/{docId}": {
+      "schema": { "$ref": "#/entities/PortfolioSite" },
+      "description": "Single-document public portfolio configuration."
     },
-    "/users/{userId}/private/{docId}": {
-      "schema": { "$ref": "#/entities/PrivateAccount" },
-      "description": "Private owner-only account settings and email."
+    "/portfolioProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Portfolio project items."
     },
-    "/users/{userId}/nicknames/{targetId}": {
-      "schema": { "$ref": "#/entities/Nickname" },
-      "description": "Private custom nicknames set by owner."
+    "/portfolioSkills/{skillId}": {
+      "schema": { "$ref": "#/entities/PortfolioSkill" },
+      "description": "Skills and proficiency records."
     },
-    "/users/{userId}/blocks/{targetId}": {
-      "schema": { "$ref": "#/entities/BlockEntry" },
-      "description": "Block records owned by userId."
+    "/portfolioTimeline/{itemId}": {
+      "schema": { "$ref": "#/entities/PortfolioTimeline" },
+      "description": "Education and experience timeline entries."
     },
-    "/friendRequests/{requestId}": {
-      "schema": { "$ref": "#/entities/FriendRequest" },
-      "description": "Directed friend requests keyed by fromUid_toUid."
+    "/portfolioCertificates/{certId}": {
+      "schema": { "$ref": "#/entities/PortfolioCertificate" },
+      "description": "Certificates and achievements."
     },
-    "/friendships/{friendshipId}": {
-      "schema": { "$ref": "#/entities/Friendship" },
-      "description": "Accepted friendships keyed by sorted userA_userB."
-    },
-    "/conversations/{convId}": {
-      "schema": { "$ref": "#/entities/Conversation" },
-      "description": "Direct message and group chat metadata."
-    },
-    "/conversations/{convId}/members/{memberUid}": {
-      "schema": { "$ref": "#/entities/ConversationMember" },
-      "description": "Conversation membership records and group nicknames."
-    },
-    "/conversations/{convId}/messages/{messageId}": {
-      "schema": { "$ref": "#/entities/Message" },
-      "description": "Messages belonging to a conversation."
+    "/portfolioMessages/{msgId}": {
+      "schema": { "$ref": "#/entities/PortfolioMessage" },
+      "description": "Public contact submissions readable only by admin."
     }
   }
 }
